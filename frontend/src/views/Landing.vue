@@ -18,7 +18,9 @@
 
             <div class="hero-service-grid" aria-label="TripStar services">
               <div v-for="feature in heroFeatures" :key="feature.labelKey" class="hero-service-item">
-                <span class="hero-service-icon" :class="feature.tone">{{ feature.icon }}</span>
+                <span class="hero-service-icon" :class="feature.tone">
+                  <component :is="feature.icon" />
+                </span>
                 <span>{{ t(feature.labelKey) }}</span>
               </div>
             </div>
@@ -43,70 +45,124 @@
               <h3>{{ t('home.step1') }}</h3>
             </div>
 
-            <!-- 多城市动态列表 -->
             <div class="city-list">
-              <div v-for="(cs, idx) in formData.cities" :key="idx" class="city-row">
-                <a-form-item class="city-row-name" :rules="[{ required: true, message: t('home.cityRequired') }]">
-                  <template #label>
-                    <span class="field-label">{{ t('home.cityNLabel', { n: idx + 1 }) }}</span>
-                  </template>
-                  <a-input
-                    v-model:value="cs.city"
-                    :placeholder="t('home.cityPlaceholder')"
-                    size="large"
-                    class="field-input"
-                  />
-                </a-form-item>
-                <a-form-item class="city-row-days">
-                  <template #label>
-                    <span class="field-label">{{ t('home.cityStayDays') }}</span>
-                  </template>
-                  <a-input-number
-                    v-model:value="cs.days"
-                    :min="1"
-                    :max="15"
-                    size="large"
-                    class="field-input"
-                    style="width: 100%"
-                  />
-                </a-form-item>
-                <button
-                  v-if="formData.cities.length > 1"
-                  type="button"
-                  class="city-remove-btn"
-                  @click="removeCity(idx)"
-                >×</button>
+              <div
+                v-for="(cs, idx) in formData.cities"
+                :key="idx"
+                class="city-row"
+              >
+                <a-row :gutter="[12, 8]" align="bottom">
+                  <a-col :xs="24" :sm="16" :md="17">
+                    <a-form-item class="city-row-name" :rules="[{ required: true, message: t('home.cityRequired') }]">
+                      <template #label>
+                        <span class="field-label">{{ t('home.cityNLabel', { n: idx + 1 }) }}</span>
+                      </template>
+                      <a-input
+                        v-model:value="cs.city"
+                        :placeholder="t('home.cityPlaceholder')"
+                        size="large"
+                        class="field-input"
+                        allow-clear
+                      >
+                        <template #prefix>
+                          <EnvironmentOutlined />
+                        </template>
+                      </a-input>
+                    </a-form-item>
+                  </a-col>
+                  <a-col :xs="14" :sm="8" :md="5">
+                    <a-form-item class="city-row-days">
+                      <template #label>
+                        <span class="field-label">{{ t('home.cityStayDays') }}</span>
+                      </template>
+                      <div class="stay-days-wrap">
+                        <a-input-number
+                          v-model:value="cs.days"
+                          :min="1"
+                          :max="15"
+                          size="large"
+                          class="field-input stay-days-input"
+                          :addon-after="t('home.travelDaysUnit')"
+                        />
+                      </div>
+                    </a-form-item>
+                  </a-col>
+                  <a-col v-if="formData.cities.length > 1" :xs="10" :sm="24" :md="2">
+                    <a-form-item class="city-row-remove">
+                      <template #label>
+                        <span class="field-label">&nbsp;</span>
+                      </template>
+                      <a-button
+                        type="text"
+                        danger
+                        class="city-remove-btn"
+                        :aria-label="t('home.removeCity')"
+                        @click="removeCity(idx)"
+                      >
+                        <MinusCircleOutlined />
+                      </a-button>
+                    </a-form-item>
+                  </a-col>
+                </a-row>
               </div>
-              <button type="button" class="city-add-btn" @click="addCity">
-                + {{ t('home.addCity') }}
-              </button>
+              <a-button
+                type="dashed"
+                class="city-add-btn"
+                :disabled="formData.cities.length >= 5"
+                @click="addCity"
+              >
+                <template #icon>
+                  <PlusOutlined />
+                </template>
+                {{ t('home.addCity') }}
+              </a-button>
             </div>
 
-            <!-- 日期与天数 -->
-            <div class="grid grid-date">
-              <a-form-item name="start_date" :rules="formRules.startDate">
-                <template #label>
-                  <span class="field-label">{{ t('home.startDateLabel') }}</span>
-                </template>
-                <a-date-picker
-                  v-model:value="formData.start_date"
-                  style="width: 100%"
-                  size="large"
-                  class="field-input"
-                  :placeholder="t('home.startDatePlaceholder')"
-                />
-              </a-form-item>
-
-              <a-form-item>
-                <template #label>
-                  <span class="field-label">{{ t('home.travelDaysLabel') }}</span>
-                </template>
-                <div class="days-chip">
-                  <span class="days-number">{{ totalDays }}</span>
-                  <span class="days-unit">{{ t('home.travelDaysUnit') }}</span>
-                </div>
-              </a-form-item>
-            </div>
+            <a-row class="date-row" :gutter="[12, 8]" align="bottom">
+              <a-col :xs="24" :sm="12" :md="9">
+                <a-form-item name="start_date" :rules="formRules.startDate">
+                  <template #label>
+                    <span class="field-label">{{ t('home.startDateLabel') }}</span>
+                  </template>
+                  <a-date-picker
+                    v-model:value="formData.start_date"
+                    style="width: 100%"
+                    size="large"
+                    class="field-input"
+                    :placeholder="t('home.startDatePlaceholder')"
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :xs="24" :sm="12" :md="9">
+                <a-form-item>
+                  <template #label>
+                    <span class="field-label">{{ t('home.endDateLabel') }}</span>
+                  </template>
+                  <a-date-picker
+                    :value="computedEndDate"
+                    disabled
+                    style="width: 100%"
+                    size="large"
+                    class="field-input"
+                    :placeholder="t('home.endDatePlaceholder')"
+                  />
+                </a-form-item>
+              </a-col>
+              <a-col :xs="12" :sm="10" :md="6">
+                <a-form-item class="days-field-item">
+                  <template #label>
+                    <span class="field-label">{{ t('home.travelDaysLabel') }}</span>
+                  </template>
+                  <div class="days-chip">
+                    <a-statistic
+                      class="days-statistic"
+                      :value="totalDays"
+                      :suffix="t('home.travelDaysUnit')"
+                    />
+                  </div>
+                </a-form-item>
+              </a-col>
+            </a-row>
           </div>
 
           <div class="step">
@@ -144,19 +200,17 @@
               <template #label>
                 <span class="field-label">{{ t('home.interestsLabel') }}</span>
               </template>
-              <div class="interest-grid">
-                <a-checkbox-group v-model:value="formData.preferences" class="interest-group">
-                  <label
-                    v-for="item in interestOptions"
-                    :key="item.value"
-                    class="interest-pill"
-                  :class="{ active: formData.preferences.includes(item.value) }"
-                  @click.prevent="togglePreference(item.value)"
+              <div class="interest-grid interest-group">
+                <a-checkable-tag
+                  v-for="item in interestOptions"
+                  :key="item.value"
+                  :checked="formData.preferences.includes(item.value)"
+                  class="interest-pill"
+                  @change="() => togglePreference(item.value)"
                 >
-                    <span class="interest-icon">{{ item.icon }}</span>
-                    <span>{{ t(item.labelKey) }}</span>
-                  </label>
-                </a-checkbox-group>
+                  <component :is="item.icon" class="interest-icon" />
+                  <span>{{ t(item.labelKey) }}</span>
+                </a-checkable-tag>
               </div>
             </a-form-item>
           </div>
@@ -180,72 +234,57 @@
           </div>
 
           <a-form-item>
-            <button type="submit" class="btn btn-danger btn-round submit-btn" :class="{ loading }" :disabled="loading">
-              <span v-if="!loading" class="submit-copy">
-                {{ t('home.submit') }}
-                <span class="submit-arrow">→</span>
+            <a-button
+              type="primary"
+              html-type="submit"
+              size="large"
+              class="submit-btn"
+              :class="{ loading }"
+              :loading="loading"
+              :disabled="loading"
+            >
+              <span class="submit-copy">
+                {{ loading ? t('home.submitting') : t('home.submit') }}
+                <ArrowRightOutlined v-if="!loading" />
               </span>
-              <span v-else class="loading-row">
-                <i class="spinner"></i>
-                {{ t('home.submitting') }}
-              </span>
-            </button>
+            </a-button>
           </a-form-item>
         </a-form>
 
-        <!-- Node Loading Stepper -->
         <div v-show="loading" class="stepper-wrapper">
           <div class="stepper-header">
             <h2 class="stepper-title">{{ t('home.loading.planCode', { code: planCode }) }}</h2>
             <p class="stepper-subtitle">{{ t('home.loading.preparing') }}</p>
           </div>
-          
-          <div class="stepper-container">
-            <!-- Step 1: Searching Attractions -->
-            <div class="step-node" :class="{ active: loadingProgress >= 0 && loadingProgress <= 30, completed: loadingProgress > 30 }">
-              <div class="node-icon">
-                <i v-if="loadingProgress >= 0 && loadingProgress <= 30" class="spinner-small"></i>
-                <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              </div>
-              <p class="node-text">{{ loadingProgress > 30 ? t('home.loading.searchedAttractions') : t('home.loading.searchingAttractions') }}</p>
-            </div>
-            <div class="step-divider" :class="{ completed: loadingProgress > 30 }"></div>
 
-            <!-- Step 2: Weather -->
-            <div class="step-node" :class="{ active: loadingProgress > 30 && loadingProgress <= 50, completed: loadingProgress > 50 }">
-              <div class="node-icon">
-                <i v-if="loadingProgress > 30 && loadingProgress <= 50" class="spinner-small"></i>
-                <svg v-else width="20px" height="20px" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M10.5 1.5V3.1M3.6 10H2M5.4512 4.95137L4.31982 3.82M15.5498 4.95137L16.6812 3.82M19 10H17.4M6.50007 10.0001C6.50007 7.79093 8.29093 6.00007 10.5001 6.00007C12.0061 6.00007 13.3177 6.83235 14.0001 8.06206M6 22C3.79086 22 2 20.2091 2 18C2 15.7909 3.79086 14 6 14C6.46419 14 6.90991 14.0791 7.32442 14.2245C8.04061 12.3396 9.86387 11 12 11C14.1361 11 15.9594 12.3396 16.6756 14.2245C17.0901 14.0791 17.5358 14 18 14C20.2091 14 22 15.7909 22 18C22 20.2091 20.2091 22 18 22C13.3597 22 9.87921 22 6 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <p class="node-text">{{ loadingProgress > 50 ? t('home.loading.queriedWeather') : t('home.loading.queryingWeather') }}</p>
-            </div>
-            <div class="step-divider" :class="{ completed: loadingProgress > 50 }"></div>
+          <a-steps
+            class="plan-steps"
+            :current="loadingStep"
+            label-placement="vertical"
+            size="small"
+          >
+            <a-step
+              :title="loadingProgress > 30 ? t('home.loading.searchedAttractions') : t('home.loading.searchingAttractions')"
+            >
+              <template #icon><EnvironmentOutlined /></template>
+            </a-step>
+            <a-step
+              :title="loadingProgress > 50 ? t('home.loading.queriedWeather') : t('home.loading.queryingWeather')"
+            >
+              <template #icon><CloudOutlined /></template>
+            </a-step>
+            <a-step
+              :title="loadingProgress > 70 ? t('home.loading.recommendedHotels') : t('home.loading.recommendingHotels')"
+            >
+              <template #icon><HomeOutlined /></template>
+            </a-step>
+            <a-step
+              :title="loadingProgress >= 100 ? t('home.loading.done') : t('home.loading.generatingPlan')"
+            >
+              <template #icon><CheckCircleOutlined /></template>
+            </a-step>
+          </a-steps>
 
-            <!-- Step 3: Hotels -->
-            <div class="step-node" :class="{ active: loadingProgress > 50 && loadingProgress <= 70, completed: loadingProgress > 70 }">
-              <div class="node-icon">
-                <i v-if="loadingProgress > 50 && loadingProgress <= 70" class="spinner-small"></i>
-                <svg v-else fill="currentColor" width="25px" height="25px" viewBox="0 0 24 24" version="1.1" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-                    <g id="Layer_Grid"/><g id="Layer_2">
-                    <path d="M21,8c0-2.2-1.8-4-4-4H7C4.8,4,3,5.8,3,8v3.8c-0.6,0.5-1,1.3-1,2.2v2.7V17v2c0,0.6,0.4,1,1,1s1-0.4,1-1v-1h16v1   c0,0.6,0.4,1,1,1s1-0.4,1-1v-2v-0.3V14c0-0.9-0.4-1.7-1-2.2V8z M5,8c0-1.1,0.9-2,2-2h10c1.1,0,2,0.9,2,2v3h-1v-1c0-1.7-1.3-3-3-3   h-1c-0.8,0-1.5,0.3-2,0.8C11.5,7.3,10.8,7,10,7H9c-1.7,0-3,1.3-3,3v1H5V8z M16,10v1h-3v-1c0-0.6,0.4-1,1-1h1C15.6,9,16,9.4,16,10z    M11,10v1H8v-1c0-0.6,0.4-1,1-1h1C10.6,9,11,9.4,11,10z M20,16H4v-2c0-0.6,0.4-1,1-1h3h3h2h3h3c0.6,0,1,0.4,1,1V16z"/></g>
-                </svg>
-              </div>
-              <p class="node-text">{{ loadingProgress > 70 ? t('home.loading.recommendedHotels') : t('home.loading.recommendingHotels') }}</p>
-            </div>
-            <div class="step-divider" :class="{ completed: loadingProgress > 70 }"></div>
-
-            <!-- Step 4: Planning -->
-            <div class="step-node" :class="{ active: loadingProgress > 70 && loadingProgress < 100, completed: loadingProgress >= 100 }">
-              <div class="node-icon">
-                <i v-if="loadingProgress > 70 && loadingProgress < 100" class="spinner-small"></i>
-                <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-              </div>
-              <p class="node-text">{{ loadingProgress >= 100 ? t('home.loading.done') : t('home.loading.generatingPlan') }}</p>
-            </div>
-          </div>
-          
           <div class="stepper-footer">
             <h3>{{ loadingStatus }}</h3>
             <p v-if="loadingProgress < 100">{{ t('home.loading.workingTogether') }}</p>
@@ -263,6 +302,9 @@
             <h3 class="history-title">{{ t('home.history.title') }}</h3>
           </div>
           <a-button type="link" class="history-refresh" @click="loadHistoryPlans">
+            <template #icon>
+              <ReloadOutlined />
+            </template>
             {{ t('home.history.refresh') }}
           </a-button>
         </div>
@@ -291,7 +333,10 @@
               </p>
               <p v-if="item.overall_suggestions" class="history-summary">{{ item.overall_suggestions }}</p>
             </div>
-            <span class="history-open">{{ t('home.history.open') }}</span>
+            <span class="history-open">
+              {{ t('home.history.open') }}
+              <RightOutlined />
+            </span>
           </button>
         </div>
       </div>
@@ -304,6 +349,25 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
+import {
+  ArrowRightOutlined,
+  BankOutlined,
+  CheckCircleOutlined,
+  CloudOutlined,
+  CoffeeOutlined,
+  CompassOutlined,
+  EnvironmentOutlined,
+  HomeOutlined,
+  MinusCircleOutlined,
+  NodeIndexOutlined,
+  PayCircleOutlined,
+  PictureOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  RestOutlined,
+  RightOutlined,
+  ShopOutlined,
+} from '@ant-design/icons-vue'
 import { generateTripPlan, getTripHistory } from '@/services/api'
 import { getCurrentLocale } from '@/i18n'
 import NavBar from '@/components/NavBar.vue'
@@ -344,19 +408,19 @@ const getStageStatusText = (stage: TripTaskEvent['stage']) => {
 }
 
 const interestOptions = [
-  { value: '历史文化', labelKey: 'home.interests.history', icon: '🏛' },
-  { value: '自然风光', labelKey: 'home.interests.nature', icon: '⛰' },
-  { value: '美食', labelKey: 'home.interests.food', icon: '🍜' },
-  { value: '购物', labelKey: 'home.interests.shopping', icon: '🛍' },
-  { value: '艺术', labelKey: 'home.interests.art', icon: '🎨' },
-  { value: '休闲', labelKey: 'home.interests.leisure', icon: '☕' },
+  { value: '历史文化', labelKey: 'home.interests.history', icon: BankOutlined },
+  { value: '自然风光', labelKey: 'home.interests.nature', icon: CompassOutlined },
+  { value: '美食', labelKey: 'home.interests.food', icon: CoffeeOutlined },
+  { value: '购物', labelKey: 'home.interests.shopping', icon: ShopOutlined },
+  { value: '艺术', labelKey: 'home.interests.art', icon: PictureOutlined },
+  { value: '休闲', labelKey: 'home.interests.leisure', icon: RestOutlined },
 ]
 
 const heroFeatures = [
-  { icon: '⌖', labelKey: 'home.heroFeatures.multiCity', tone: 'blue' },
-  { icon: '☀', labelKey: 'home.heroFeatures.weather', tone: 'yellow' },
-  { icon: '↗', labelKey: 'home.heroFeatures.route', tone: 'green' },
-  { icon: '¥', labelKey: 'home.heroFeatures.budget', tone: 'orange' },
+  { icon: EnvironmentOutlined, labelKey: 'home.heroFeatures.multiCity', tone: 'blue' },
+  { icon: CloudOutlined, labelKey: 'home.heroFeatures.weather', tone: 'yellow' },
+  { icon: NodeIndexOutlined, labelKey: 'home.heroFeatures.route', tone: 'green' },
+  { icon: PayCircleOutlined, labelKey: 'home.heroFeatures.budget', tone: 'orange' },
 ]
 
 const formRules = computed(() => ({
@@ -377,6 +441,14 @@ const totalDays = computed(() => formData.cities.reduce((sum, cs) => sum + (cs.d
 const computedEndDate = computed(() => {
   if (!formData.start_date) return null
   return formData.start_date.add(totalDays.value - 1, 'day')
+})
+
+const loadingStep = computed(() => {
+  if (loadingProgress.value >= 100) return 4
+  if (loadingProgress.value > 70) return 3
+  if (loadingProgress.value > 50) return 2
+  if (loadingProgress.value > 30) return 1
+  return 0
 })
 
 const addCity = () => {
@@ -830,8 +902,9 @@ const handleSubmit = async () => {
 }
 
 .grid-date {
-  grid-template-columns: 1fr 0.6fr;
+  grid-template-columns: 1fr 1fr 148px;
   margin-top: 12px;
+  align-items: end;
 }
 
 .grid2 {
@@ -846,42 +919,26 @@ const handleSubmit = async () => {
 }
 
 .city-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
+  display: block;
 }
 
-.city-row-name {
-  flex: 2;
+.city-row-name,
+.city-row-days,
+.city-row-remove {
   margin-bottom: 0;
 }
 
-.city-row-days {
-  flex: 0.8;
-  margin-bottom: 0;
+.stay-days-input {
+  width: 100%;
 }
 
 .city-remove-btn {
-  flex-shrink: 0;
-  width: 36px;
-  height: 40px;
-  margin-bottom: 0;
-  border: 1.2px solid rgba(236, 243, 250, 0.2);
-  border-radius: 10px;
-  background: rgba(14, 27, 38, 0.66);
-  color: rgba(236, 243, 250, 0.6);
-  font-size: 18px;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.city-remove-btn:hover {
-  border-color: rgba(255, 100, 100, 0.6);
-  color: #ff6464;
-  background: rgba(255, 100, 100, 0.1);
 }
 
 .city-add-btn {
@@ -981,29 +1038,25 @@ const handleSubmit = async () => {
 }
 
 .days-chip {
-  min-height: 40px;
+  height: 46px;
+  min-height: 46px;
   border-radius: 12px;
-  border: 1.2px solid rgba(215, 110, 66, 0.42);
-  background: rgba(19, 34, 46, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
 }
 
-.days-number {
-  color: rgba(236, 243, 250, 0.72);
-  font-size: 18px;
+.days-statistic :deep(.ant-statistic-content) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   line-height: 1;
-  font-weight: 700;
 }
 
-.days-unit {
-  font-size: 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: rgba(224, 233, 242, 0.74);
-  font-weight: 700;
+.days-statistic :deep(.ant-statistic-content-value),
+.days-statistic :deep(.ant-statistic-content-suffix) {
+  line-height: 1;
 }
 
 .interest-grid {
@@ -1281,9 +1334,12 @@ const handleSubmit = async () => {
   }
 
   .grid4,
-  .grid2,
-  .grid-date {
+  .grid2 {
     grid-template-columns: 1fr;
+  }
+
+  .grid-date {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
