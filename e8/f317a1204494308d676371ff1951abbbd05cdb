@@ -1,0 +1,41 @@
+frontend/src/views/SectionPlaceholder.vue
+  s_dad1f034b13704::t_1a6acd700c1799 1-47
+frontend/src/styles/ctrip-theme.css
+  s_dad1f034b13704::t_d31dd6fa7a805a 127
+  s_dad1f034b13704::t_c6b4ff8f5050ed 1309-1310
+  s_dad1f034b13704::t_39e43ab4cafb3a 199-200
+  s_dad1f034b13704::t_1c5536b06edbf0 114
+  s_dad1f034b13704::t_31796a726b4f14 1263,1267-1274
+  s_dad1f034b13704::t_6ec53e395dd8d2 1678-1720
+  s_dad1f034b13704::t_e4f65a3f67fc83 131
+  s_dad1f034b13704::t_ab3e48bf6674b5 98-113,115-126,128-130,132-134
+frontend/src/i18n/locales/ja.json
+  s_dad1f034b13704::t_9a72778d066d8d 80-87
+frontend/src/components/NavBar.vue
+  s_dad1f034b13704::t_b63bc04e80e67f 16-26
+  s_dad1f034b13704::t_0cd6c92e36c954 175-199
+  s_dad1f034b13704::t_7b93026eae5236 167
+  s_dad1f034b13704::t_c25fe49c1caf5f 221-224,229-232
+frontend/src/i18n/locales/zh.json
+  s_dad1f034b13704::t_511418046693b8 80-87
+frontend/src/i18n/locales/en.json
+  s_dad1f034b13704::t_0ec1af52e6872a 80-87
+frontend/src/main.ts
+  s_dad1f034b13704::t_f89f765af81675 24-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "e8f317a1204494308d676371ff1951abbbd05cdb",
+  "prompts": {},
+  "sessions": {
+    "s_dad1f034b13704": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "b256cc76-a867-4b4d-ac91-7cf2bd3de1f5",
+        "model": "grok-4.7"
+      },
+      "human_author": "Flora <alexye0602@gmail.com>"
+    }
+  }
+}
