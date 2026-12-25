@@ -92,9 +92,9 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 
 | 目录 | 职责 |
 | --- | --- |
-| `api/routes/` | 接口与 WebSocket：`trip`（规划/任务/历史）、`poi`（景点图片）、`chat`（AI 问答）、`map`、`settings`（运行时配置）、`memory_routes` |
+| `api/routes/` | 接口与 WebSocket：`trip`（规划/任务/历史）、`poi`（景点图片）、`chat`（AI 问答）、`map`、`settings`（运行时配置）、`memory_routes`、`butlers`（行程管家与打卡记录） |
 | `agents/` | `trip_planner_agent.py` —— 多智能体编排与 Prompt 模版，全局单例 |
-| `services/` | 外部集成：`llm_service`、`xhs_service`、`amap_service`、`google_map_service`、`map_dispatcher`、`chat_service`、`knowledge_graph_service` |
+| `services/` | 外部集成：`llm_service`、`xhs_service`、`amap_service`、`google_map_service`、`map_dispatcher`、`chat_service`、`knowledge_graph_service`；打卡与管家：`butler_service`（存储、动作、撤销）、`butler_ai`（提示词与回答解析） |
 | `memory/` | 用户偏好记忆：权重衰减、合并、TOP-K 召回，内存/SQLite 双实现 |
 | `models/schemas.py` | 全部 Pydantic 请求/响应模型 |
 
@@ -155,6 +155,17 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 - 写盘用 `.json.tmp` + `replace()` 保证原子性；
 - **服务重启后，状态非 completed/failed 的任务会被强制标记为 failed**（`_normalize_loaded_task`），避免前端无限等待；
 - `GET /api/trip/history` 只返回 completed 任务的摘要，按文件 mtime 倒序。
+
+### POI 打卡与行程管家
+
+一条行程一份 `backend/data/trip_notes/{plan_id}.json`（已 gitignore），记打卡状态、每天顺序、管家资料和聊天；行程文件本身不改。
+
+- 景点编号 `d{第几天}-{当天第几个}`（从 0 起，按行程原文里的位置算），挪天、换顺序都不变；挪天和排序只改 `layout`。
+- 改动都走 `POST /api/butlers/{plan_id}/actions`，一批动作要么全成、要么全不成。`revision` 只在打卡状态或顺序真的变了才加 1，只能撤销最近一次（`undo_revision`）。
+- 管家提的改动（顺路重排、挪天、大模型的建议）一律是提案卡：带 `base_revision`，行程变过就作废，用户点了才执行。
+- 没配大模型时走基础模式（`frontend/src/butler/rules.ts`）：自由输入里只有「某某去过了」「撤销」这类整句对得上的话会直接改记录，其余只回答并给按钮。要放宽，先拿否定句、疑问句对一遍会不会误改。
+- 管家不知道营业时间、实时天气、票价、步行时间，文案和提示词里都不能说；距离只有直线距离。
+- 前端：`views/PoiCheckin.vue` + `composables/useButlerTrip.ts`（状态、先变后存、写队列）+ `butler/`（规则、视图、距离）+ `components/poi/`。地图按 Google → 高德 → 手绘示意图（`SketchMap.vue`）依次回落，没有 key 时直接用示意图。
 
 ### 用户偏好记忆（默认关闭）
 
