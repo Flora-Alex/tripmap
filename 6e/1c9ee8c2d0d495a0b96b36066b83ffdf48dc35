@@ -1,0 +1,40 @@
+backend/app/services/butler_service.py
+  s_d42f90679d46e4::t_5e6e3d13f0fb8c 408,417
+  s_d42f90679d46e4::t_c78654ab3da690 488,492-494,498
+  s_d42f90679d46e4::t_55b5ef6988700e 489-491
+  s_d42f90679d46e4::t_7c590974c742ee 1-351,369-407,409-416,418-487,495-497,499-500,502-522,524-676
+  s_d42f90679d46e4::t_f33737f6506d60 352-368,501,523
+backend/app/services/chat_service.py
+  s_d42f90679d46e4::t_7b39770ac023eb 60-96,119,140
+.gitignore
+  s_d42f90679d46e4::t_856c493bff9f44 3
+backend/app/models/schemas.py
+  s_d42f90679d46e4::t_856c493bff9f44 3,289-359
+backend/app/api/routes/butlers.py
+  s_d42f90679d46e4::t_856c493bff9f44 1-201
+backend/app/services/butler_ai.py
+  s_d42f90679d46e4::t_5e6e3d13f0fb8c 1-63,65-67,70-245,247-275,277-283,288-316,320-371,374-447
+  s_d42f90679d46e4::t_c78654ab3da690 68,276,284-287,317-318
+  s_d42f90679d46e4::t_7b39770ac023eb 64
+  s_d42f90679d46e4::t_41b5ad1358d07b 372-373
+  s_d42f90679d46e4::t_d7a41da3f2d55f 246
+  s_d42f90679d46e4::t_5dc9dd61a49bcb 69,319
+backend/app/api/main.py
+  s_d42f90679d46e4::t_7b39770ac023eb 19,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "6e1c9ee8c2d0d495a0b96b36066b83ffdf48dc35",
+  "prompts": {},
+  "sessions": {
+    "s_d42f90679d46e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5f4070b3-2e7f-4fe6-b37a-0aefe6cff637",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Flora <alexye0602@gmail.com>"
+    }
+  }
+}
