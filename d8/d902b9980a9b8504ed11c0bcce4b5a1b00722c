@@ -1,0 +1,35 @@
+frontend/src/butler/geo.ts
+  s_d42f90679d46e4::t_ba74125015c7a0 1-149
+frontend/src/butler/rules.ts
+  s_d42f90679d46e4::t_f07782117b09d1 1-630
+frontend/src/butler/view.ts
+  s_d42f90679d46e4::t_4fb5c666252cd7 1-386
+frontend/src/components/poi/ButlerProfileModal.vue
+  s_d42f90679d46e4::t_a2c000920a0cc6 1-435
+frontend/src/components/poi/mapMarkers.ts
+  s_d42f90679d46e4::t_024433eef7c9dc 1-333
+frontend/src/composables/useButlerTrip.ts
+  s_d42f90679d46e4::t_03b113af763138 1-1049
+frontend/src/services/api.ts
+  s_d42f90679d46e4::t_9762e6a0169554 1,10-17,463-559
+frontend/src/types/butler.ts
+  s_d42f90679d46e4::t_4a5d0f50c858b2 1-186
+frontend/src/views/PoiCheckin.vue
+  s_d42f90679d46e4::t_655ebc9ba72b6b 1-1976
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "d8d902b9980a9b8504ed11c0bcce4b5a1b00722c",
+  "prompts": {},
+  "sessions": {
+    "s_d42f90679d46e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5f4070b3-2e7f-4fe6-b37a-0aefe6cff637",
+        "model": "unknown"
+      },
+      "human_author": "Flora <alexye0602@gmail.com>"
+    }
+  }
+}
