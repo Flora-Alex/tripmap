@@ -77,7 +77,14 @@
     "nav": {
       "cta": "开始定制",
       "fogOn": "雾气开启",
-      "fogOff": "雾气关闭"
+      "fogOff": "雾气关闭",
+      "sections": {
+        "plan": "定制旅行",
+        "attractions": "景点推荐",
+        "poi": "POI打卡",
+        "journal": "旅行日记"
+      },
+      "comingSoon": "这个部分还在准备。"
     },
     "addCity": "添加城市",
     "removeCity": "删除",

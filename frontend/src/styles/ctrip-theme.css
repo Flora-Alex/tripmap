@@ -95,6 +95,43 @@ select {
   box-shadow: 0 7px 16px rgba(10, 126, 227, 0.28);
 }
 
+.landing-navbar .section-nav {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
+  height: 64px;
+  margin-left: 28px;
+}
+
+.landing-navbar .section-link {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 16px;
+  color: #52677f;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+
+.landing-navbar .section-link:hover {
+  color: var(--trip-blue-600);
+}
+
+.landing-navbar .section-link.active {
+  color: var(--trip-blue-700);
+  font-weight: 700;
+  border-bottom-color: var(--trip-blue-600);
+}
+
+#app .landing-navbar .landing-navbar-collapse {
+  flex: 0 0 auto !important;
+}
+
 .landing-navbar .landing-nav {
   align-items: center !important;
   gap: 8px !important;
@@ -159,8 +196,8 @@ select {
 }
 
 .landing-page .landing-header {
-  height: 470px !important;
-  min-height: 470px !important;
+  height: 380px !important;
+  min-height: 380px !important;
   padding-top: 64px !important;
   overflow: hidden !important;
   background:
@@ -292,55 +329,6 @@ select {
   font-weight: 700 !important;
   line-height: 1.35 !important;
 }
-
-.landing-page .presentation-desc {
-  max-width: 600px;
-  margin: 8px auto 20px;
-  color: #63839d;
-  font-size: 14px;
-  line-height: 1.65;
-}
-
-.hero-service-grid {
-  width: min(520px, 100%);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.hero-service-item {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  color: #385b76;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.hero-service-icon {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 800;
-  border: 3px solid rgba(255, 255, 255, 0.9);
-  border-radius: 14px;
-  box-shadow: 0 7px 16px rgba(22, 86, 140, 0.18);
-}
-
-.hero-service-icon .anticon {
-  font-size: 16px;
-}
-
-.hero-service-icon.blue { background: linear-gradient(145deg, #58c8ff, #1887f4); }
-.hero-service-icon.yellow { background: linear-gradient(145deg, #ffd86d, #ffae35); }
-.hero-service-icon.green { background: linear-gradient(145deg, #63dbbd, #20b991); }
-.hero-service-icon.orange { background: linear-gradient(145deg, #ffab64, #ff7134); }
 
 /* ---------- Planning form ---------- */
 
@@ -1272,9 +1260,18 @@ select {
     vertical-align: -7px;
   }
 
-  .landing-navbar .landing-burger,
-  .landing-navbar .nav-item:first-child {
+  .landing-navbar .landing-burger {
     display: none !important;
+  }
+
+  .landing-navbar .section-nav {
+    height: 56px;
+    margin-left: 12px;
+  }
+
+  .landing-navbar .section-link {
+    padding: 0 10px;
+    font-size: 14px;
   }
 
   .landing-navbar .landing-navbar-collapse {
@@ -1309,8 +1306,8 @@ select {
   .landing-navbar .landing-cta { display: none !important; }
 
   .landing-page .landing-header {
-    height: 365px !important;
-    min-height: 365px !important;
+    height: 300px !important;
+    min-height: 300px !important;
     padding-top: 56px !important;
     overflow: visible !important;
   }
@@ -1338,30 +1335,6 @@ select {
     margin-top: 10px !important;
     font-size: 19px !important;
   }
-
-  .landing-page .presentation-desc {
-    max-width: 100%;
-    margin: 7px 12px 16px;
-    padding: 0 8px;
-    font-size: 12px;
-    line-height: 1.7;
-  }
-
-  .hero-service-grid {
-    width: 100%;
-    max-width: none;
-    gap: 4px;
-    padding: 0 8px;
-    box-sizing: border-box;
-  }
-
-  .hero-service-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 12px;
-  }
-
-  .hero-service-item { font-size: 11px; }
 
   .landing-page .form-section {
     margin-top: -38px !important;
@@ -1701,4 +1674,47 @@ select {
   #app .landing-navbar .lang-select-nav .ant-select-selector { min-width: 82px !important; }
   #app .landing-navbar .landing-cta { display: none !important; }
   #app .landing-page .presentation-title { font-size: 44px !important; }
+}
+
+@media (max-width: 860px) {
+  .landing-navbar.navbar,
+  #app .landing-navbar.navbar,
+  #app .landing-navbar.navbar-transparent,
+  #app .landing-navbar:not(.navbar-transparent) {
+    height: auto !important;
+    min-height: 56px !important;
+  }
+
+  #app .landing-navbar .container {
+    flex-wrap: wrap !important;
+    height: auto !important;
+  }
+
+  .landing-navbar .section-nav,
+  #app .landing-navbar .section-nav {
+    order: 3;
+    flex: 1 0 100%;
+    height: 44px;
+    margin-left: 0;
+    border-top: 1px solid rgba(16, 111, 200, 0.08);
+  }
+
+  .landing-navbar .section-link {
+    flex: 1;
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+
+  .landing-page .landing-header {
+    padding-top: 108px !important;
+  }
+
+  .result-main {
+    padding-top: 116px !important;
+  }
+
+  .section-page-main {
+    padding-top: 132px;
+  }
 }

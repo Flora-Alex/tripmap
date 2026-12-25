@@ -21,6 +21,24 @@ const router = createRouter({
       path: '/result',
       name: 'Result',
       component: () => import('./views/Result.vue')
+    },
+    {
+      path: '/attractions',
+      name: 'Attractions',
+      meta: { titleKey: 'home.nav.sections.attractions' },
+      component: () => import('./views/SectionPlaceholder.vue')
+    },
+    {
+      path: '/poi',
+      name: 'Poi',
+      meta: { titleKey: 'home.nav.sections.poi' },
+      component: () => import('./views/SectionPlaceholder.vue')
+    },
+    {
+      path: '/journal',
+      name: 'Journal',
+      meta: { titleKey: 'home.nav.sections.journal' },
+      component: () => import('./views/SectionPlaceholder.vue')
     }
   ]
 })

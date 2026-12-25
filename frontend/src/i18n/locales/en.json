@@ -77,7 +77,14 @@
     "nav": {
       "cta": "Start Planning",
       "fogOn": "Fog On",
-      "fogOff": "Fog Off"
+      "fogOff": "Fog Off",
+      "sections": {
+        "plan": "Plan a Trip",
+        "attractions": "Attractions",
+        "poi": "POI Check-in",
+        "journal": "Travel Journal"
+      },
+      "comingSoon": "This section is not ready yet."
     },
     "addCity": "Add City",
     "removeCity": "Remove",

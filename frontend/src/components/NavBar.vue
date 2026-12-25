@@ -13,28 +13,19 @@
         </button>
         <button class="navbar-brand landing-brand" type="button" @click="handleBrandClick">TripStar</button>
       </div>
+      <div class="section-nav" role="navigation" :aria-label="t('home.nav.cta')">
+        <router-link
+          v-for="item in sections"
+          :key="item.to"
+          :to="item.to"
+          class="section-link"
+          :class="{ active: item.isActive(route.path) }"
+        >
+          {{ t(item.labelKey) }}
+        </router-link>
+      </div>
       <div class="navbar-collapse landing-navbar-collapse" id="navbarToggler">
         <ul class="navbar-nav ml-auto landing-nav">
-          <li class="nav-item">
-            <a
-              class="nav-link"
-              rel="tooltip"
-              title="Star on GitHub"
-              data-placement="bottom"
-              href="https://github.com/1sdv/TripStar"
-              target="_blank"
-              style="display:inline-flex;align-items:center;gap:6px;"
-            >
-              <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-              </svg>
-            </a>
-          </li>
-          <li class="nav-item">
-            <!-- <button class="nav-link landing-nav-btn fog-toggle" type="button" :aria-pressed="fogEnabled" @click="toggleFog">
-              {{ fogEnabled ? t('home.nav.fogOn') : t('home.nav.fogOff') }}
-            </button> -->
-          </li>
           <li class="nav-item landing-lang-item">
             <a-select v-model:value="locale" class="lang-select-nav" size="small" :aria-label="t('app.language.label')">
               <a-select-option value="zh-CN">{{ t('app.language.zh') }}</a-select-option>
@@ -173,6 +164,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { SettingOutlined } from '@ant-design/icons-vue'
 import { useI18n } from 'vue-i18n'
@@ -180,6 +172,31 @@ import type { RuntimeSettings } from '@/types'
 import { getRuntimeSettings, saveRuntimeSettings } from '@/services/api'
 
 const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
+
+const sections = [
+  {
+    to: '/',
+    labelKey: 'home.nav.sections.plan',
+    isActive: (path: string) => path === '/' || path.startsWith('/result'),
+  },
+  {
+    to: '/attractions',
+    labelKey: 'home.nav.sections.attractions',
+    isActive: (path: string) => path.startsWith('/attractions'),
+  },
+  {
+    to: '/poi',
+    labelKey: 'home.nav.sections.poi',
+    isActive: (path: string) => path.startsWith('/poi'),
+  },
+  {
+    to: '/journal',
+    labelKey: 'home.nav.sections.journal',
+    isActive: (path: string) => path.startsWith('/journal'),
+  },
+]
 const settingsVisible = ref(false)
 const settingsLoading = ref(false)
 const settingsSaving = ref(false)
@@ -201,10 +218,18 @@ const emit = defineEmits<{
 }>()
 
 const handleBrandClick = () => {
+  if (route.path !== '/') {
+    router.push('/')
+    return
+  }
   emit('brand-click')
 }
 
 const handleCtaClick = () => {
+  if (route.path !== '/') {
+    router.push('/')
+    return
+  }
   emit('cta-click')
 }
 
@@ -534,10 +559,6 @@ const saveSettingsNow = async () => {
 }
 
 @media (max-width: 400px) {
-  .landing-nav .nav-item:first-child {
-    display: none !important;
-  }
-
   .lang-select-nav {
     width: 62px !important;
   }

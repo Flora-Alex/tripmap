@@ -77,7 +77,14 @@
     "nav": {
       "cta": "プランを始める",
       "fogOn": "霧オン",
-      "fogOff": "霧オフ"
+      "fogOff": "霧オフ",
+      "sections": {
+        "plan": "旅程をつくる",
+        "attractions": "観光スポット",
+        "poi": "POIチェックイン",
+        "journal": "旅行日記"
+      },
+      "comingSoon": "このページは準備中です。"
     },
     "addCity": "都市を追加",
     "removeCity": "削除",

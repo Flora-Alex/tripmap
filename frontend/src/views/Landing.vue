@@ -14,16 +14,6 @@
               <span class="hero-cn-name">旅途星辰</span>
             </div>
             <h2 class="presentation-subtitle">{{ t('home.titleLine') }}</h2>
-            <p class="presentation-desc">{{ t('home.heroDesc') }}</p>
-
-            <div class="hero-service-grid" aria-label="TripStar services">
-              <div v-for="feature in heroFeatures" :key="feature.labelKey" class="hero-service-item">
-                <span class="hero-service-icon" :class="feature.tone">
-                  <component :is="feature.icon" />
-                </span>
-                <span>{{ t(feature.labelKey) }}</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -359,8 +349,6 @@ import {
   EnvironmentOutlined,
   HomeOutlined,
   MinusCircleOutlined,
-  NodeIndexOutlined,
-  PayCircleOutlined,
   PictureOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -414,13 +402,6 @@ const interestOptions = [
   { value: '购物', labelKey: 'home.interests.shopping', icon: ShopOutlined },
   { value: '艺术', labelKey: 'home.interests.art', icon: PictureOutlined },
   { value: '休闲', labelKey: 'home.interests.leisure', icon: RestOutlined },
-]
-
-const heroFeatures = [
-  { icon: EnvironmentOutlined, labelKey: 'home.heroFeatures.multiCity', tone: 'blue' },
-  { icon: CloudOutlined, labelKey: 'home.heroFeatures.weather', tone: 'yellow' },
-  { icon: NodeIndexOutlined, labelKey: 'home.heroFeatures.route', tone: 'green' },
-  { icon: PayCircleOutlined, labelKey: 'home.heroFeatures.budget', tone: 'orange' },
 ]
 
 const formRules = computed(() => ({
