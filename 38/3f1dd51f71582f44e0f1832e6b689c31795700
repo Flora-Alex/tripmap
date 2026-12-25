@@ -1,0 +1,24 @@
+README.md
+  s_d42f90679d46e4::t_7b39770ac023eb 217
+  s_d42f90679d46e4::t_30e57b90c98694 170
+backend/app/config.py
+  s_d42f90679d46e4::t_7b39770ac023eb 30
+backend/.env.example
+  s_d42f90679d46e4::t_c78654ab3da690 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "383f1dd51f71582f44e0f1832e6b689c31795700",
+  "prompts": {},
+  "sessions": {
+    "s_d42f90679d46e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5f4070b3-2e7f-4fe6-b37a-0aefe6cff637",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Flora <alexye0602@gmail.com>"
+    }
+  }
+}
