@@ -50,6 +50,10 @@
               </a-button>
             </a-space>
           </div>
+          <!-- 单独一组：上面那组在手机上整个隐藏，而打卡主要在手机上用 -->
+          <div v-if="planId && !editMode" class="top-switch-actions poi-entry">
+            <a-button type="default" @click="goCheckin">{{ t('result.goCheckin') }}</a-button>
+          </div>
         </div>
 
       <!-- 主内容区 -->
@@ -1327,6 +1331,10 @@ onUnmounted(() => {
 
 const goBack = () => {
   router.push('/')
+}
+
+const goCheckin = () => {
+  router.push({ path: '/poi', query: { plan_id: planId.value } })
 }
 
 // 滚动到指定区域
@@ -3068,6 +3076,16 @@ const drawRoutes = async (AMap: any, attractions: any[]): Promise<any[]> => {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
+}
+
+.poi-entry {
+  display: flex !important;
+  margin-left: 4px;
+}
+
+/* a-space 带 wrap 时自带负的下边距，整组会往下掉 8px，和“去打卡”对不齐 */
+.top-switch-actions :deep(.ant-space) {
+  margin-bottom: 0 !important;
 }
 
 .top-switch-actions :deep(.ant-btn-default) {

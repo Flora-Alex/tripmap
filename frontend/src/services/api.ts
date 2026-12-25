@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { type AxiosRequestConfig } from 'axios'
 import type {
   BackendRuntimeSettings,
   RuntimeSettings,
@@ -7,6 +7,14 @@ import type {
   TripPlanResponse,
   TripTaskEvent,
 } from '@/types'
+import type {
+  ButlerAction,
+  ButlerProfile,
+  ButlerSummary,
+  ButlerTripDetail,
+  NewButlerMessage,
+  TripNotes,
+} from '@/types/butler'
 import { i18n } from '@/i18n'
 
 const ENV_API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
@@ -450,6 +458,103 @@ export async function deleteMemoryItem(userId: string, memoryId: string) {
     params: { user_id: userId, memory_id: memoryId },
   })
   return response.data
+}
+
+// ========== 行程管家与 POI 打卡 ==========
+const BUTLER_TIMEOUT_MS = 15000
+// 后端等大模型最多 45 秒，这里要更长：前端先放弃的话，会出现一句话被回答两次
+const BUTLER_CHAT_TIMEOUT_MS = 60000
+
+/** 管家接口失败时统一抛这个。没收到回应（断网、超时）时 status 为 0、code 为 network */
+export class ButlerApiError extends Error {
+  status: number
+  code: string
+
+  constructor(status: number, code: string, message: string) {
+    super(message)
+    this.name = 'ButlerApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+const toButlerApiError = (error: unknown): ButlerApiError => {
+  if (!axios.isAxiosError(error)) return new ButlerApiError(0, 'unknown', String(error))
+  if (!error.response) return new ButlerApiError(0, 'network', error.message)
+  const detail = error.response.data?.detail
+  return new ButlerApiError(error.response.status, detail?.code ?? 'unknown', detail?.message ?? error.message)
+}
+
+async function requestButler<T>(config: AxiosRequestConfig): Promise<T> {
+  let data: T | null | undefined
+  try {
+    const response = await apiClient.request<{ data?: T | null }>({ timeout: BUTLER_TIMEOUT_MS, ...config })
+    data = response.data?.data
+  } catch (error) {
+    throw toButlerApiError(error)
+  }
+  // 后端还没更新时，同源部署会把不认识的地址当页面返回，状态码也是 200
+  if (data === undefined || data === null) throw new ButlerApiError(0, 'bad_response', 'empty response')
+  return data
+}
+
+const butlerPath = (planId: string): string => `/api/butlers/${encodeURIComponent(planId)}`
+
+export function listButlers(limit = 50): Promise<ButlerSummary[]> {
+  return requestButler({ method: 'get', url: '/api/butlers', params: { limit } })
+}
+
+export function getButlerTrip(planId: string, timeout = BUTLER_TIMEOUT_MS): Promise<ButlerTripDetail> {
+  return requestButler({ method: 'get', url: butlerPath(planId), timeout })
+}
+
+export function applyButlerActions(
+  planId: string,
+  body: { actions: ButlerAction[]; base_revision?: number; message_id?: string }
+): Promise<TripNotes> {
+  return requestButler({ method: 'post', url: `${butlerPath(planId)}/actions`, data: body })
+}
+
+export function undoButlerActions(planId: string, revision: number): Promise<TripNotes> {
+  return requestButler({ method: 'post', url: `${butlerPath(planId)}/undo`, data: { revision } })
+}
+
+export function updateButlerProfile(
+  planId: string,
+  patch: Partial<Omit<ButlerProfile, 'name_seed'>>
+): Promise<TripNotes> {
+  return requestButler({ method: 'put', url: `${butlerPath(planId)}/profile`, data: patch })
+}
+
+export function appendButlerMessages(
+  planId: string,
+  messages: NewButlerMessage[],
+  firedKey?: string
+): Promise<TripNotes> {
+  return requestButler({
+    method: 'post',
+    url: `${butlerPath(planId)}/messages`,
+    data: { messages, fired_key: firedKey },
+  })
+}
+
+export function dismissButlerProposal(planId: string, messageId: string): Promise<TripNotes> {
+  return requestButler({
+    method: 'post',
+    url: `${butlerPath(planId)}/messages/${encodeURIComponent(messageId)}/dismiss`,
+  })
+}
+
+export function chatWithButler(
+  planId: string,
+  body: { message: string; language: string; today: string; now: string; butler_name: string }
+): Promise<TripNotes> {
+  return requestButler({
+    method: 'post',
+    url: `${butlerPath(planId)}/chat`,
+    data: body,
+    timeout: BUTLER_CHAT_TIMEOUT_MS,
+  })
 }
 
 export default apiClient

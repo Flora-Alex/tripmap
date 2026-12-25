@@ -31,8 +31,7 @@ const router = createRouter({
     {
       path: '/poi',
       name: 'Poi',
-      meta: { titleKey: 'home.nav.sections.poi' },
-      component: () => import('./views/SectionPlaceholder.vue')
+      component: () => import('./views/PoiCheckin.vue')
     },
     {
       path: '/journal',
