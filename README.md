@@ -167,6 +167,7 @@ cp .env.example .env
 * `docker-compose.yaml` 中显式配置了必要的运行时代理和 API keys，支持传入 `GOOGLE_MAPS_API_KEY` 与 `GOOGLE_MAPS_PROXY` 等变量；其中 `GOOGLE_MAPS_PROXY` 只用于后端 Google Maps 服务，不会影响 LLM、小红书或高德请求。
 * 前端构建期变量 `VITE_AMAP_WEB_JS_KEY` 与 `VITE_AMAP_SECURITY_JS_CODE` 会通过 `build.args` 自动注入前端；修改后需要重新构建镜像。
 * 前端设置页可修改后端运行时配置（LLM、小红书、高德 Web 服务 Key、Google Maps Key/代理等）。敏感字段会被遮罩返回，保存遮罩值时后端会保持原密钥不变。
+* 接口没有登录和密码，同一网络里的人都能打开 7860 端口，看到并修改你的行程和打卡记录。不要在公共 Wi-Fi 下开；只给本机用的话，把 `docker-compose.yaml` 里的端口改成 `127.0.0.1:7860:7860`。
 
 根目录 `.env` 示例：
 
@@ -213,7 +214,7 @@ cp .env.example .env
 #         GOOGLE_MAPS_PROXY 只作用于 Google Maps 后端服务，不影响 LLM/小红书/高德。
 
 # 启动 FastAPI (推荐通过 uvicorn)
-uvicorn app.api.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.api.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 API 启动后，您可以访问 `http://localhost:8000/docs` 查看互动文档。

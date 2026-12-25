@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     debug: bool = False
 
     # 服务器配置
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"  # 接口没有鉴权，默认只给本机用；Docker 由 HOST 环境变量放开
     port: int = 8000
 
     # CORS配置 - 使用字符串,在代码中分割
