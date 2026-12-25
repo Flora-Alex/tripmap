@@ -1,6 +1,6 @@
 """数据模型定义"""
 
-from typing import List, Optional, Union
+from typing import Any, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, Field, field_validator, model_validator
 from datetime import date
 
@@ -286,3 +286,74 @@ class TripChatResponse(BaseModel):
     """行程问答响应"""
     success: bool = Field(default=True, description="是否成功")
     reply: str = Field(..., description="AI回复内容")
+
+
+# ============ 行程管家与打卡 ============
+
+class ButlerActionsRequest(BaseModel):
+    """打卡动作请求；每个动作的规则见 butler_service.normalize_action"""
+    actions: List[Dict[str, Any]] = Field(..., description="动作列表，要么全成要么全不成")
+    base_revision: Optional[int] = Field(default=None, description="前端看到的 revision，和当前不同就拒绝")
+    message_id: Optional[str] = Field(default=None, description="确认某条提案时，那条消息的编号")
+
+
+class ButlerUndoRequest(BaseModel):
+    """撤销请求"""
+    revision: int = Field(..., description="要撤销的那次改动的 revision")
+
+
+class ButlerProfileRequest(BaseModel):
+    """修改管家资料请求，只传要改的字段"""
+    name: Optional[str] = Field(default=None, description="名字，最多 12 字，空字符串表示用默认名")
+    shape: Optional[Literal["circle", "squircle", "drop", "star", "cloud", "leaf"]] = Field(default=None, description="长相")
+    color: Optional[str] = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$", description="颜色 #rrggbb")
+    tone: Optional[Literal["brief", "warm", "playful"]] = Field(default=None, description="口气")
+    proactive: Optional[bool] = Field(default=None, description="是否主动说话")
+    rules: Optional[str] = Field(default=None, description="用户交代的规矩，最多 300 字")
+
+
+class ButlerQuickReply(BaseModel):
+    """快捷按钮"""
+    label: str = Field(..., description="文案 key 后缀")
+    params: Optional[Dict[str, Union[str, int, float]]] = Field(default=None, description="文案参数")
+    intent: str = Field(..., description="点了之后做什么")
+
+
+class ButlerProposalInput(BaseModel):
+    """前端生成的提案；base_revision 和 status 由后端写"""
+    actions: List[Dict[str, Any]] = Field(..., description="动作列表")
+    before_m: Optional[float] = Field(default=None, description="改前直线总长(米)")
+    after_m: Optional[float] = Field(default=None, description="改后直线总长(米)")
+
+
+class ButlerMessageInput(BaseModel):
+    """前端追加的消息；大模型的回答只能由后端写，所以 source 不收 ai"""
+    role: Literal["user", "butler"] = Field(..., description="谁说的")
+    source: Literal["user", "rule", "basic"] = Field(..., description="来源")
+    text: Optional[str] = Field(default=None, description="原话，最多 2000 字")
+    tpl: Optional[str] = Field(default=None, description="规则消息的文案 key 后缀")
+    params: Optional[Dict[str, Union[str, int, float]]] = Field(default=None, description="文案参数")
+    proposal: Optional[ButlerProposalInput] = Field(default=None, description="提案")
+    quick: Optional[List[ButlerQuickReply]] = Field(default=None, description="快捷按钮")
+
+    @model_validator(mode='after')
+    def check_source(self):
+        """用户说的话 role 和 source 都是 user，不能一半一半"""
+        if (self.role == "user") != (self.source == "user"):
+            raise ValueError("role 和 source 对不上")
+        return self
+
+
+class ButlerMessagesRequest(BaseModel):
+    """追加消息请求"""
+    messages: List[ButlerMessageInput] = Field(..., max_length=20, description="要追加的消息")
+    fired_key: Optional[str] = Field(default=None, description="主动消息的去重标记，说过就不再追加")
+
+
+class ButlerChatRequest(BaseModel):
+    """和管家聊天请求"""
+    message: str = Field(..., description="用户说的话")
+    language: str = Field(default="zh-CN", description="界面语言")
+    today: str = Field(..., description="用户当地日期 YYYY-MM-DD")
+    now: str = Field(..., description="用户当地时间 HH:mm")
+    butler_name: str = Field(default="", description="管家现在显示的名字")

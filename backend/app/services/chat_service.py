@@ -57,6 +57,43 @@ def _get_llm_runtime_config() -> Dict[str, Any]:
     }
 
 
+def is_llm_configured() -> bool:
+    """有没有配大模型的 API Key。"""
+    return bool(_get_llm_runtime_config()["api_key"])
+
+
+async def call_llm(
+    messages: List[Dict[str, str]],
+    *,
+    max_tokens: int,
+    temperature: float,
+) -> str:
+    """调一次 Chat Completions，返回回复文字。
+
+    HTTP 错误、超时、返回格式不对都直接抛异常，由调用方决定怎么跟用户说。
+    """
+    llm_config = _get_llm_runtime_config()
+    url = f"{llm_config['base_url']}/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {llm_config['api_key']}",
+    }
+    payload = {
+        "model": llm_config["model_id"],
+        "messages": messages,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+    }
+
+    async with httpx.AsyncClient(timeout=llm_config["timeout"], trust_env=False) as client:
+        response = await client.post(url, json=payload, headers=headers)
+        response.raise_for_status()
+        data = response.json()
+
+        reply = data["choices"][0]["message"]["content"]
+        return reply.strip()
+
+
 def _build_context_message(trip_plan_dict: Dict[str, Any]) -> str:
     """将旅行计划转化为上下文文本"""
     return f"【当前旅行计划】\n```json\n{json.dumps(trip_plan_dict, ensure_ascii=False, indent=2)}\n```"
@@ -79,8 +116,7 @@ async def chat_with_trip_context(
         AI 的回复文本
     """
     # 构造消息列表
-    llm_config = _get_llm_runtime_config()
-    if not llm_config["api_key"]:
+    if not is_llm_configured():
         return "抱歉，AI 服务尚未配置 API Key，请先在设置页面中完成配置。"
 
     messages = [
@@ -100,26 +136,8 @@ async def chat_with_trip_context(
     messages.append({"role": "user", "content": message})
 
     # 调用 LLM
-    url = f"{llm_config['base_url']}/chat/completions"
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {llm_config['api_key']}",
-    }
-    payload = {
-        "model": llm_config["model_id"],
-        "messages": messages,
-        "temperature": 0.7,
-        "max_tokens": 1024,
-    }
-
     try:
-        async with httpx.AsyncClient(timeout=llm_config["timeout"], trust_env=False) as client:
-            response = await client.post(url, json=payload, headers=headers)
-            response.raise_for_status()
-            data = response.json()
-
-            reply = data["choices"][0]["message"]["content"]
-            return reply.strip()
+        return await call_llm(messages, max_tokens=1024, temperature=0.7)
 
     except httpx.HTTPStatusError as e:
         print(f"❌ LLM API 返回错误: {e.response.status_code} - {e.response.text}")
