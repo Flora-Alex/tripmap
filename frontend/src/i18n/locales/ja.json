@@ -318,7 +318,8 @@
     "mapInfo": {
       "dayAttraction": "{day} 日目 スポット {index}"
     },
-    "goCheckin": "チェックインへ"
+    "goCheckin": "チェックインへ",
+    "goJournal": "コレクション箱"
   },
   "poi": {
     "loading": "旅程を読み込んでいます",
@@ -340,7 +341,8 @@
       "progress": "{total}か所のうち{visited}か所を訪問",
       "days": "日ごとに見る",
       "dayProgress": "{day}日目、{total}か所のうち{visited}か所を訪問",
-      "undo": "直前を取り消す"
+      "undo": "直前を取り消す",
+      "goJournal": "コレクション箱"
     },
     "map": {
       "label": "旅程の地図",
@@ -761,5 +763,177 @@
     "sketch": "略図",
     "lineNote": "線について",
     "wheelHint": "⌘ か Ctrl を押しながらスクロールすると拡大・縮小できます"
+  },
+  "journal": {
+    "loading": "コレクション箱を開いています",
+    "empty": {
+      "title": "ひとつの旅に、ひと箱の思い出",
+      "text": "まずは旅程をつくりましょう。スタンプを押した場所は自動で木箱に収まり、旅先で味わった料理や見つけた品もいつでも並べて日記を残せます。",
+      "action": "旅程をつくる"
+    },
+    "error": {
+      "title": "コレクション箱を開けませんでした",
+      "text": "通信が切れたか、この旅程がもうない可能性があります。",
+      "retry": "もう一度",
+      "latest": "最近の旅程を開く"
+    },
+    "head": {
+      "inBox": "点が箱の中に",
+      "hollowLeft": "残り {n} マスのくぼみ"
+    },
+    "actions": {
+      "putIn": "ひとつ箱に入れる",
+      "tour": "最初から見て回る",
+      "goPoi": "チェックインへ"
+    },
+    "filter": {
+      "byDay": "日で絞り込む",
+      "byCat": "種類で絞り込む",
+      "dayLabel": "何日目",
+      "catLabel": "種類",
+      "all": "すべて"
+    },
+    "cat": {
+      "spot": "スポット",
+      "food": "グルメ",
+      "local": "土地の名物"
+    },
+    "recent": {
+      "title": "最近書いたひとこと"
+    },
+    "box": {
+      "aria": "{title}のコレクション箱",
+      "dayCount": "{n} 点",
+      "dayLater": "これから",
+      "dayEmpty": "まだ空",
+      "unwritten": "未記入",
+      "addOne": "追加",
+      "addDayAria": "{day} 日目に思い出の品を追加",
+      "inCellAria": "{name}、{cat}、{day} 日目、日記 {notes} 件。近くで見る",
+      "todoCellAria": "{name}、{day} 日目、これからのくぼみ",
+      "skippedCellAria": "{name}、{day} 日目、行けなかったくぼみ",
+      "legendBig": "日記を書いた品は大きなマスに",
+      "legendHollow": "くぼみは未訪問スポット。スタンプを押すと入ります"
+    },
+    "popover": {
+      "todo": "これから",
+      "todoDesc": "くぼみを空けて待っています。現地でスタンプを押すと自動でこのマスに入ります。",
+      "skippedDesc": "この日は行けなかった記録ですが、いつか行けたときのために席を残しています。",
+      "goStamp": "チェックインで押す"
+    },
+    "seal": {
+      "food": "美味",
+      "local": "名物"
+    },
+    "fields": {
+      "when": "日時",
+      "where": "場所"
+    },
+    "closeup": {
+      "putBack": "箱に戻す",
+      "prev": "前へ",
+      "next": "次へ",
+      "fromStamp": "スタンプから自動で入箱",
+      "fromManual": "自分で箱に入れた品",
+      "noPlace": "場所の記録なし",
+      "changeLook": "見た目を変える",
+      "hideLooks": "閉じる",
+      "pickLookHint": "ぴったりの手描きミニチュアを選べます：",
+      "resetAutoLook": "自動マッチに戻す",
+      "editInfo": "情報を編集",
+      "removeExhibit": "箱から出す",
+      "removeConfirm": "この品をコレクション箱から出しますか？紐づいている日記も一緒に削除されます。",
+      "confirmRemoveBtn": "箱から出す",
+      "checkinNoteTag": "チェックイン時のひとこと",
+      "entriesTitle": "この品に添えた日記",
+      "entriesCount": "{n} 件",
+      "edited": "編集済",
+      "deleteEntryConfirm": "この日記を削除しますか？",
+      "emptyEntries": "まだ日記がありません。覚えているうちにひとこと残してみませんか。",
+      "writeFirst": "最初の日記を書く",
+      "writeAnother": "もうひとこと書く",
+      "writePlaceholder": "そのとき見た景色や感じたことを……",
+      "writeSubmit": "書き留める",
+      "progressAria": "日ごとの進み具合"
+    },
+    "bench": {
+      "title": "ひとつ箱に入れる",
+      "subtitle": "旅先で食べた美味しいものや手に入れた名物を入れられます。観光スポットはスタンプを押せば自動で入ります。",
+      "unnamed": "名前はまだなし",
+      "autoTag": "自動",
+      "hintEmpty": "名前を入れると、似合う絵柄を自動で選びます",
+      "hintMatched": "名前から「{look}」を選びました。右の一覧で変えられます",
+      "hintFallback": "まずは「{look}」にしました。お好みで選び直せます",
+      "hintManual": "選んだ絵柄：「{look}」",
+      "nameLabel": "名前",
+      "namePlaceholder": "例：夜市のラム串焼き / マンゴーもち米",
+      "nameRequired": "先に名前を入力してください",
+      "catLabel": "種類",
+      "dayLabel": "何日目のこと",
+      "placeLabel": "場所",
+      "placePlaceholder": "例：{city}の路地裏屋台",
+      "noteLabel": "最初のひとこと（空欄でもOK）",
+      "notePlaceholder": "ひとこと添えると、最初から大きなマスに入ります",
+      "lookLabel": "見た目を選ぶ",
+      "submit": "箱に入れる"
+    },
+    "say": {
+      "zeroBox": "{total} か所分のくぼみを用意して待っています。チェックインで最初のスタンプを押すか、旅先で食べた美味しいものを先に入れてみましょう。",
+      "opening": "いま箱には {count} 点入っていて、{written} 点に日記があります。残りのくぼみは {left} マスです。",
+      "allCollected": "全部で {count} 点そろいました！そのうち {written} 点に日記が添えてあります。気になる品を手に取ってみてください。",
+      "filtered": "「{scope}」だけ表示中：箱の中に {count} 点あります。",
+      "filteredEmpty": "「{scope}」にはまだ箱に入った品がありません。",
+      "hollowTodo": "「{name}」は {day} 日目の予定です。スタンプを押せばここに収まりますよ。",
+      "hollowSkipped": "「{name}」は行けなかった記録ですが、くぼみは残してあります。",
+      "tourEmptyBox": "まだ箱に品が入っていません。スタンプを押すか、ひとつ追加してみましょう。",
+      "tourEmptyFilter": "この絞り込みだと表示できる品がありません。絞り込みを外してみてください。",
+      "lookChanged": "「{look}」の見た目に変えました。",
+      "exhibitAdded": "「{name}」を {day} 日目のマスに入れました。いつでも日記を書き足せます。",
+      "exhibitAddedWithNote": "「{name}」を日記つきで {day} 日目の大きなマスに収めました。",
+      "exhibitUpdated": "「{name}」の情報を更新しました。",
+      "exhibitRemoved": "「{name}」を箱から出しました。",
+      "firstEntryAdded": "「{name}」に最初の日記を添えました。箱に戻すと大きなマスになります。",
+      "moreEntryAdded": "「{name}」に日記を書き足しました（計 {n} 件）。",
+      "entryUpdated": "日記を更新しました。",
+      "entryDeleted": "日記を削除しました。"
+    },
+    "art": {
+      "torii": "千本鳥居",
+      "kiyomizu": "清水の舞台",
+      "lantern": "神社の提灯",
+      "kinkaku": "金閣",
+      "rockgarden": "枯山水の石庭",
+      "mogao": "石窟の九層楼",
+      "crescent": "砂丘と三日月泉",
+      "chedi": "黄金の仏塔",
+      "console": "携帯ゲーム機",
+      "whaleshark": "ジンベエザメ",
+      "bamboo": "竹林の小径",
+      "castle": "天守と城門",
+      "bridge": "木の太鼓橋",
+      "ema": "絵馬",
+      "tower": "展望タワー",
+      "tuktuk": "トゥクトゥク",
+      "apsaras": "飛天の琵琶",
+      "camel": "シルクロードの駱駝",
+      "foxmask": "狐のお面",
+      "fan": "京扇子",
+      "omamori": "お守り",
+      "postcard": "切符と絵はがき",
+      "matcha": "抹茶と和菓子",
+      "yudofu": "湯豆腐の小鍋",
+      "takoyaki": "舟皿のたこ焼き",
+      "dango": "三色団子",
+      "mangorice": "カオニャオ・マムアン",
+      "tomyum": "トムヤムクン",
+      "coconut": "冷やしヤシの実",
+      "skewers": "炭火の串焼き",
+      "seafood": "焼きガニと海鮮",
+      "coffee": "ラテとクロワッサン",
+      "ramen": "手打ちラーメン",
+      "artifact": "博物館の彩陶",
+      "bell": "古寺の梵鐘",
+      "mountainsea": "山と海の日の出"
+    }
   }
 }

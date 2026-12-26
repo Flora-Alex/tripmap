@@ -318,7 +318,8 @@
     "mapInfo": {
       "dayAttraction": "第 {day} 天 景点 {index}"
     },
-    "goCheckin": "去打卡"
+    "goCheckin": "去打卡",
+    "goJournal": "旅行展柜"
   },
   "poi": {
     "loading": "正在取行程",
@@ -340,7 +341,8 @@
       "progress": "去过 {visited} 个，一共 {total} 个",
       "days": "按天查看",
       "dayProgress": "第 {day} 天，去过 {visited} 个，一共 {total} 个",
-      "undo": "撤销上一步"
+      "undo": "撤销上一步",
+      "goJournal": "旅行展柜"
     },
     "map": {
       "label": "行程地图",
@@ -761,5 +763,177 @@
     "sketch": "示意图",
     "lineNote": "连线说明",
     "wheelHint": "按住 ⌘ 或 Ctrl 再滚动，才会缩放地图"
+  },
+  "journal": {
+    "loading": "正在搬出收藏盒",
+    "empty": {
+      "title": "一趟旅行，攒满一盒小物件",
+      "text": "先定一份行程，去过的地方盖个章就会自己住进收藏盒；路上吃到的美味和买到的小玩意，也能随时放进来记上几句。",
+      "action": "去定制旅行"
+    },
+    "error": {
+      "title": "收藏盒没打开",
+      "text": "可能是网络断了，也可能这份行程已经不在了。",
+      "retry": "再试一次",
+      "latest": "看最近的行程"
+    },
+    "head": {
+      "inBox": "件在盒里",
+      "hollowLeft": "还留着 {n} 个凹槽"
+    },
+    "actions": {
+      "putIn": "放一件东西进来",
+      "tour": "从头逛一遍",
+      "goPoi": "去打卡页盖章"
+    },
+    "filter": {
+      "byDay": "按天筛选",
+      "byCat": "按类别筛选",
+      "dayLabel": "哪天",
+      "catLabel": "哪类",
+      "all": "全部"
+    },
+    "cat": {
+      "spot": "打卡点",
+      "food": "美食",
+      "local": "当地特色"
+    },
+    "recent": {
+      "title": "最近写下的"
+    },
+    "box": {
+      "aria": "{title}的旅行收藏盒",
+      "dayCount": "{n} 件",
+      "dayLater": "还没到",
+      "dayEmpty": "还空着",
+      "unwritten": "还没写",
+      "addOne": "放一件",
+      "addDayAria": "放一件东西到第 {day} 天",
+      "inCellAria": "{name}，{cat}，第 {day} 天，已写 {notes} 则日记，点击走近看",
+      "todoCellAria": "{name}，第 {day} 天，待去凹槽",
+      "skippedCellAria": "{name}，第 {day} 天，没去成凹槽",
+      "legendBig": "写了字的展品住大格子",
+      "legendHollow": "凹槽是待去景点，盖章后自动进盒"
+    },
+    "popover": {
+      "todo": "待去",
+      "todoDesc": "凹槽先替它留着，到了那儿在打卡页盖个章，它自己就进盒了。",
+      "skippedDesc": "那天没去成，位置还留着。哪天补上了，去盖个章就能放进来。",
+      "goStamp": "去打卡页盖章"
+    },
+    "seal": {
+      "food": "食味",
+      "local": "风物"
+    },
+    "fields": {
+      "when": "时间",
+      "where": "地点"
+    },
+    "closeup": {
+      "putBack": "放回盒子",
+      "prev": "上一件",
+      "next": "下一件",
+      "fromStamp": "打卡盖章自动进盒",
+      "fromManual": "自己放进收藏盒",
+      "noPlace": "未填地点",
+      "changeLook": "换个样子",
+      "hideLooks": "收起样式",
+      "pickLookHint": "挑一个更贴切的手绘小物件：",
+      "resetAutoLook": "恢复自动匹配",
+      "editInfo": "改信息",
+      "removeExhibit": "移出盒子",
+      "removeConfirm": "确定把这件移出收藏盒吗？挂在它底下的日记也会一起删掉。",
+      "confirmRemoveBtn": "确认移出",
+      "checkinNoteTag": "打卡时记的一句",
+      "entriesTitle": "挂在这件底下的日记",
+      "entriesCount": "{n} 则",
+      "edited": "已改",
+      "deleteEntryConfirm": "确定删掉这条日记吗？",
+      "emptyEntries": "底下还空着，趁还记得当时的滋味，记上一句吧。",
+      "writeFirst": "写第一则日记",
+      "writeAnother": "再添一则",
+      "writePlaceholder": "当时看到了什么、在想什么……",
+      "writeSubmit": "写上去",
+      "progressAria": "按天查看盒里展品"
+    },
+    "bench": {
+      "title": "放一件东西进来",
+      "subtitle": "路上吃到的美食、买到的特色小物件都能放。打卡点不用手动加，盖了章自己会进来。",
+      "unnamed": "还没起名",
+      "autoTag": "配",
+      "hintEmpty": "填上名字，我先帮你配个手绘样子",
+      "hintMatched": "按名字配了「{look}」，不像可以在右边换",
+      "hintFallback": "先配了「{look}」，右边可以自己挑一个",
+      "hintManual": "你挑的是「{look}」",
+      "nameLabel": "叫什么",
+      "namePlaceholder": "比如：沙州夜市的烤羊肉串 / 芒果糯米饭",
+      "nameRequired": "先给这件东西起个名字吧",
+      "catLabel": "算哪一类",
+      "dayLabel": "哪天的事",
+      "placeLabel": "在哪儿",
+      "placePlaceholder": "比如：{city} 老街小摊",
+      "noteLabel": "顺手记一句（可以先空着）",
+      "notePlaceholder": "写下第一句，放进盒里直接住大格子",
+      "lookLabel": "选个样子",
+      "submit": "放进盒子"
+    },
+    "say": {
+      "zeroBox": "这盒 {total} 个景点的凹槽都给你留好了。去打卡页盖第一个章，或者先把路上吃到的好东西放进来。",
+      "opening": "盒里现在摆了 {count} 件，其中 {written} 件底下写了字；还留着 {left} 个凹槽等你慢慢收。",
+      "allCollected": "满满当当 {count} 件都在盒里了，{written} 件记了字。随时点一件拿起来慢慢翻。",
+      "filtered": "只看「{scope}」：一共 {count} 件在盒里。",
+      "filteredEmpty": "「{scope}」这一块目前还没有进盒的展品。",
+      "hollowTodo": "「{name}」排在第 {day} 天，凹槽先给它占着位，去打个卡它就进来啦。",
+      "hollowSkipped": "「{name}」记的是没去成，凹槽我给你留着，哪天补上了随时回来。",
+      "tourEmptyBox": "盒子里还没有展品呢，先去盖个章或者放一件美食进来吧。",
+      "tourEmptyFilter": "这样筛下来一件都没有，先把筛选放开再逛吧。",
+      "lookChanged": "换成「{look}」的样子了，看着顺眼多了。",
+      "exhibitAdded": "收好啦！「{name}」放进第 {day} 天那一格了，想写字随时点开补。",
+      "exhibitAddedWithNote": "收好啦！「{name}」连着日记一起放进第 {day} 天的大格子里了。",
+      "exhibitUpdated": "「{name}」的信息改好啦。",
+      "exhibitRemoved": "已经把「{name}」从收藏盒里拿出来了。",
+      "firstEntryAdded": "给「{name}」记上第一句了，放回盒里它就升大格子啦。",
+      "moreEntryAdded": "又给「{name}」添了一则，现在底下有 {n} 则日记了。",
+      "entryUpdated": "这条日记改好了。",
+      "entryDeleted": "这条日记删掉了。"
+    },
+    "art": {
+      "torii": "千本鸟居",
+      "kiyomizu": "清水舞台",
+      "lantern": "神社提灯",
+      "kinkaku": "金阁楼阁",
+      "rockgarden": "枯山水石庭",
+      "mogao": "石窟九层楼",
+      "crescent": "沙山月牙泉",
+      "chedi": "泰式金塔",
+      "console": "游戏掌机",
+      "whaleshark": "海洋鲸鲨",
+      "bamboo": "翠竹林",
+      "castle": "古城天守",
+      "bridge": "拱木桥",
+      "ema": "祈愿绘马",
+      "tower": "观景高塔",
+      "tuktuk": "嘟嘟三轮车",
+      "apsaras": "飞天琵琶",
+      "camel": "丝路骆驼",
+      "foxmask": "彩绘狐面",
+      "fan": "手绘折扇",
+      "omamori": "锦囊御守",
+      "postcard": "车票明信片",
+      "matcha": "抹茶和菓子",
+      "yudofu": "砂锅汤豆腐",
+      "takoyaki": "船皿章鱼烧",
+      "dango": "三色团子",
+      "mangorice": "芒果糯米饭",
+      "tomyum": "冬阴功海鲜汤",
+      "coconut": "冰镇椰青",
+      "skewers": "炭火烤串",
+      "seafood": "鲜烤螃蟹海鲜",
+      "coffee": "手冲咖啡可颂",
+      "ramen": "手工汤面",
+      "artifact": "博物馆彩陶",
+      "bell": "古寺梵钟",
+      "mountainsea": "山海日出"
+    }
   }
 }

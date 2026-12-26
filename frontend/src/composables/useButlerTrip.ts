@@ -16,6 +16,8 @@ import type {
   ButlerProposal,
   ButlerSummary,
   DayLayout,
+  JournalTargetType,
+  ManualExhibitCategory,
   NewButlerMessage,
   StopId,
   StopRecord,
@@ -38,11 +40,18 @@ import {
   appendButlerMessages,
   applyButlerActions,
   chatWithButler,
+  createJournalEntry,
+  createJournalExhibit,
+  deleteJournalEntry,
+  deleteJournalExhibit,
   dismissButlerProposal,
   getButlerTrip,
   listButlers,
+  setButlerStopArt,
   undoButlerActions,
   updateButlerProfile,
+  updateJournalEntry,
+  updateJournalExhibit,
 } from '@/services/api'
 
 type Params = Record<string, string | number>
@@ -122,7 +131,8 @@ let serial = 0
 /** 把 Session 的最新样子放到界面上。换成新打开的页面后，旧页面发的请求回来也画到新页面上 */
 let publish: (session: Session) => void = () => undefined
 
-export function useButlerTrip() {
+export function useButlerTrip(options: { autoGreet?: boolean } = {}) {
+  const { autoGreet = true } = options
   const { t, locale } = useI18n()
 
   const summaries = shallowRef<ButlerSummary[]>([])
@@ -566,6 +576,159 @@ export function useButlerTrip() {
 
   const updateProfile = (patch: ProfilePatch): Promise<void> => saveProfile(patch, 'profileSaved')
 
+  // ============ 旅行展柜与日记 ============
+
+  const addExhibit = async (payload: {
+    name: string
+    category: ManualExhibitCategory
+    day: number
+    date?: string
+    place?: string
+    art: string
+    first_entry?: string
+    entry_date?: string
+  }): Promise<TripNotes | null> => {
+    const session = current
+    if (!session) return null
+    try {
+      const updated = await enqueue(session, async () => {
+        const result = await createJournalExhibit(session.id, payload)
+        accept(session, result)
+        return result
+      })
+      cheer()
+      return updated
+    } catch {
+      void refresh(session)
+      if (session === current) showSnack('failed')
+      return null
+    }
+  }
+
+  const editExhibit = async (
+    exhibitId: string,
+    patch: Partial<{
+      name: string
+      category: ManualExhibitCategory
+      day: number
+      date: string
+      place: string
+      art: string
+    }>
+  ): Promise<boolean> => {
+    const session = current
+    if (!session) return false
+    return commit(
+      session,
+      {
+        kind: 'other',
+        apply: (value) => ({
+          ...value,
+          exhibits: (value.exhibits ?? []).map((item) => (item.id === exhibitId ? { ...item, ...patch } : item)),
+        }),
+      },
+      () => updateJournalExhibit(session.id, exhibitId, patch)
+    )
+  }
+
+  const removeExhibit = async (exhibitId: string): Promise<boolean> => {
+    const session = current
+    if (!session) return false
+    return commit(
+      session,
+      {
+        kind: 'other',
+        apply: (value) => ({
+          ...value,
+          exhibits: (value.exhibits ?? []).filter((item) => item.id !== exhibitId),
+          journal_entries: (value.journal_entries ?? []).filter(
+            (entry) => !(entry.target_type === 'exhibit' && entry.target_id === exhibitId)
+          ),
+        }),
+      },
+      () => deleteJournalExhibit(session.id, exhibitId)
+    )
+  }
+
+  const addJournalEntry = async (payload: {
+    target_type: JournalTargetType
+    target_id: string
+    text: string
+    date: string
+  }): Promise<TripNotes | null> => {
+    const session = current
+    if (!session) return null
+    try {
+      const updated = await enqueue(session, async () => {
+        const result = await createJournalEntry(session.id, payload)
+        accept(session, result)
+        return result
+      })
+      cheer()
+      return updated
+    } catch {
+      void refresh(session)
+      if (session === current) showSnack('failed')
+      return null
+    }
+  }
+
+  const editJournalEntry = async (
+    entryId: string,
+    patch: Partial<{ text: string; date: string }>
+  ): Promise<boolean> => {
+    const session = current
+    if (!session) return false
+    const nowIso = new Date().toISOString()
+    return commit(
+      session,
+      {
+        kind: 'other',
+        apply: (value) => ({
+          ...value,
+          journal_entries: (value.journal_entries ?? []).map((entry) =>
+            entry.id === entryId ? { ...entry, ...patch, updated_at: nowIso } : entry
+          ),
+        }),
+      },
+      () => updateJournalEntry(session.id, entryId, patch)
+    )
+  }
+
+  const removeJournalEntry = async (entryId: string): Promise<boolean> => {
+    const session = current
+    if (!session) return false
+    return commit(
+      session,
+      {
+        kind: 'other',
+        apply: (value) => ({
+          ...value,
+          journal_entries: (value.journal_entries ?? []).filter((entry) => entry.id !== entryId),
+        }),
+      },
+      () => deleteJournalEntry(session.id, entryId)
+    )
+  }
+
+  const changeStopArt = async (stopId: StopId, art: string | null): Promise<boolean> => {
+    const session = current
+    if (!session) return false
+    return commit(
+      session,
+      {
+        kind: 'other',
+        apply: (value) => {
+          const nextArts = { ...(value.stop_arts ?? {}) }
+          if (art) nextArts[stopId] = art
+          else delete nextArts[stopId]
+          return { ...value, stop_arts: nextArts }
+        },
+      },
+      () => setButlerStopArt(session.id, stopId, art)
+    )
+  }
+
   // ============ 说话 ============
 
   /** 主动说的话，一条一条发。没发出去就算了，下次打开还会再说 */
@@ -806,7 +969,13 @@ export function useButlerTrip() {
     sessions.set(id, session)
     current = session
 
-    window.sessionStorage.setItem(LAST_PLAN_KEY, `${window.sessionStorage.getItem('planId') ?? ''}|${id}`)
+    const prevPlanId = window.sessionStorage.getItem('planId') ?? ''
+    if (prevPlanId !== id) {
+      window.sessionStorage.removeItem('tripPlan')
+      window.sessionStorage.removeItem('graphData')
+      window.sessionStorage.setItem('planId', id)
+    }
+    window.sessionStorage.setItem(LAST_PLAN_KEY, `${id}|${id}`)
     planId.value = id
     plan.value = detail.plan
     aiAvailable.value = detail.ai_available
@@ -816,7 +985,7 @@ export function useButlerTrip() {
     happy.value = false
     accept(session, detail.notes)
     activeDay.value = openingDay(viewOf(session))
-    greet(session)
+    if (autoGreet) greet(session)
   }
 
   const init = async (wanted?: string): Promise<void> => {
@@ -878,7 +1047,7 @@ export function useButlerTrip() {
     const time = new Date()
     if (localDate(time) === localDate(now.value)) return
     now.value = time
-    if (current) greet(current)
+    if (current && autoGreet) greet(current)
   }
   const clock = window.setInterval(checkDate, CLOCK_MS)
 
@@ -935,6 +1104,13 @@ export function useButlerTrip() {
     applyProposal,
     dismissProposal,
     updateProfile,
+    addExhibit,
+    editExhibit,
+    removeExhibit,
+    addJournalEntry,
+    editJournalEntry,
+    removeJournalEntry,
+    changeStopArt,
   }
 }
 

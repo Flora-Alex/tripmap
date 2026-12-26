@@ -318,7 +318,8 @@
     "mapInfo": {
       "dayAttraction": "Day {day} Attraction {index}"
     },
-    "goCheckin": "Check in"
+    "goCheckin": "Check in",
+    "goJournal": "Cabinet"
   },
   "poi": {
     "loading": "Loading your trip",
@@ -340,7 +341,8 @@
       "progress": "{visited} of {total} places visited",
       "days": "Jump to a day",
       "dayProgress": "Day {day}, {visited} of {total} visited",
-      "undo": "Undo last change"
+      "undo": "Undo last change",
+      "goJournal": "Cabinet"
     },
     "map": {
       "label": "Trip map",
@@ -761,5 +763,177 @@
     "sketch": "Sketch",
     "lineNote": "About the lines",
     "wheelHint": "Hold ⌘ or Ctrl while scrolling to zoom the map"
+  },
+  "journal": {
+    "loading": "Opening your collection box",
+    "empty": {
+      "title": "One trip, one box of keepsakes",
+      "text": "Plan a trip first. Every place you stamp drops right into your wooden keepsake box, and you can tuck in memorable dishes and local finds with notes along the way.",
+      "action": "Plan a trip"
+    },
+    "error": {
+      "title": "Could not open this collection box",
+      "text": "The connection may have dropped, or this trip may no longer exist.",
+      "retry": "Try again",
+      "latest": "Open the latest trip"
+    },
+    "head": {
+      "inBox": "in box",
+      "hollowLeft": "{n} grooves waiting"
+    },
+    "actions": {
+      "putIn": "Put an item in",
+      "tour": "Walk through all",
+      "goPoi": "Go stamp stops"
+    },
+    "filter": {
+      "byDay": "Filter by day",
+      "byCat": "Filter by category",
+      "dayLabel": "Day",
+      "catLabel": "Kind",
+      "all": "All"
+    },
+    "cat": {
+      "spot": "Check-in Spots",
+      "food": "Food",
+      "local": "Local Finds"
+    },
+    "recent": {
+      "title": "Recent notes"
+    },
+    "box": {
+      "aria": "Collection box for {title}",
+      "dayCount": "{n} in box",
+      "dayLater": "upcoming",
+      "dayEmpty": "empty",
+      "unwritten": "No note yet",
+      "addOne": "Add one",
+      "addDayAria": "Add a keepsake to Day {day}",
+      "inCellAria": "{name}, {cat}, Day {day}, {notes} journal entries. Inspect up close",
+      "todoCellAria": "{name}, Day {day}, waiting groove",
+      "skippedCellAria": "{name}, Day {day}, missed groove",
+      "legendBig": "Items with notes get a large slot",
+      "legendHollow": "Grooves are upcoming stops — stamp them to fill in"
+    },
+    "popover": {
+      "todo": "To visit",
+      "todoDesc": "Its groove is saved here. Stamp it on the check-in page when you arrive and it will drop right in.",
+      "skippedDesc": "Marked as missed for now, though its groove stays ready whenever you make it back.",
+      "goStamp": "Go to check-in page"
+    },
+    "seal": {
+      "food": "TASTE",
+      "local": "CRAFT"
+    },
+    "fields": {
+      "when": "When",
+      "where": "Where"
+    },
+    "closeup": {
+      "putBack": "Put back",
+      "prev": "Prev",
+      "next": "Next",
+      "fromStamp": "Added from check-in stamp",
+      "fromManual": "Tucked in by hand",
+      "noPlace": "No place noted",
+      "changeLook": "Change look",
+      "hideLooks": "Hide looks",
+      "pickLookHint": "Pick a hand-drawn miniature that fits best:",
+      "resetAutoLook": "Reset to auto match",
+      "editInfo": "Edit details",
+      "removeExhibit": "Remove from box",
+      "removeConfirm": "Remove this item from the box? Any journal entries under it will be deleted too.",
+      "confirmRemoveBtn": "Remove",
+      "checkinNoteTag": "Line noted at check-in",
+      "entriesTitle": "Journal entries under this item",
+      "entriesCount": "{n} entries",
+      "edited": "edited",
+      "deleteEntryConfirm": "Delete this journal entry?",
+      "emptyEntries": "Nothing written under this item yet. Jot down a line while the memory is fresh.",
+      "writeFirst": "Write the first entry",
+      "writeAnother": "Add another entry",
+      "writePlaceholder": "What caught your eye or stayed on your mind...",
+      "writeSubmit": "Pin note",
+      "progressAria": "Browse items grouped by day"
+    },
+    "bench": {
+      "title": "Put an item into the box",
+      "subtitle": "Tuck in dishes you tasted or local treasures you found. Check-in spots join automatically once stamped.",
+      "unnamed": "Unnamed item",
+      "autoTag": "Auto",
+      "hintEmpty": "Type a name and I will match a miniature for it",
+      "hintMatched": "Matched \"{look}\" from the name — feel free to swap on the right",
+      "hintFallback": "Picked \"{look}\" as a starter — choose any look you prefer",
+      "hintManual": "Selected look: \"{look}\"",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Night-market lamb skewers / Mango sticky rice",
+      "nameRequired": "Please give this item a name first",
+      "catLabel": "Category",
+      "dayLabel": "Which day",
+      "placeLabel": "Where",
+      "placePlaceholder": "e.g. Old street stall in {city}",
+      "noteLabel": "First journal line (optional)",
+      "notePlaceholder": "Add a line now to give it a large slot right away",
+      "lookLabel": "Choose a look",
+      "submit": "Put in box"
+    },
+    "say": {
+      "zeroBox": "All {total} grooves are carved and waiting. Head to the check-in page for your first stamp, or tuck in something tasty you found along the way.",
+      "opening": "{count} keepsakes are resting in the box ({written} with notes), and {left} grooves are still waiting.",
+      "allCollected": "All {count} keepsakes are in the box, with notes on {written} of them. Pick any piece to look closer.",
+      "filtered": "Showing {scope}: {count} in the box.",
+      "filteredEmpty": "Nothing in the box under {scope} yet.",
+      "hollowTodo": "\"{name}\" is lined up for Day {day}. Stamp it when you visit and it will hop right in.",
+      "hollowSkipped": "\"{name}\" was marked as missed, so I kept its groove just in case.",
+      "tourEmptyBox": "The box has no items yet — stamp a stop or put a dish in first.",
+      "tourEmptyFilter": "No items match the current filter. Clear the filter to walk through.",
+      "lookChanged": "Switched its miniature to \"{look}\".",
+      "exhibitAdded": "Tucked \"{name}\" into Day {day}. Open it anytime to add a note.",
+      "exhibitAddedWithNote": "Tucked \"{name}\" and your note into a large slot on Day {day}.",
+      "exhibitUpdated": "Updated details for \"{name}\".",
+      "exhibitRemoved": "Took \"{name}\" out of the collection box.",
+      "firstEntryAdded": "Pinned the first note under \"{name}\" — it gets a large slot now.",
+      "moreEntryAdded": "Added another note under \"{name}\" ({n} entries now).",
+      "entryUpdated": "Journal entry updated.",
+      "entryDeleted": "Journal entry deleted."
+    },
+    "art": {
+      "torii": "Torii Gate",
+      "kiyomizu": "Wooden Stage Temple",
+      "lantern": "Shrine Lanterns",
+      "kinkaku": "Golden Pavilion",
+      "rockgarden": "Zen Rock Garden",
+      "mogao": "Cliffside Grotto Tower",
+      "crescent": "Crescent Oasis Dunes",
+      "chedi": "Golden Stupa Spire",
+      "console": "Handheld Console",
+      "whaleshark": "Whale Shark",
+      "bamboo": "Bamboo Grove",
+      "castle": "Historic Keep & Gate",
+      "bridge": "Timber Arch Bridge",
+      "ema": "Wishing Plaque",
+      "tower": "Observation Tower",
+      "tuktuk": "Tuk-Tuk Rickshaw",
+      "apsaras": "Celestial Pipa Lute",
+      "camel": "Silk Road Camel",
+      "foxmask": "Painted Fox Mask",
+      "fan": "Folding Fan",
+      "omamori": "Brocade Charm",
+      "postcard": "Ticket & Postcard",
+      "matcha": "Matcha & Wagashi",
+      "yudofu": "Simmering Tofu Pot",
+      "takoyaki": "Takoyaki Boat",
+      "dango": "Tri-color Dango",
+      "mangorice": "Mango Sticky Rice",
+      "tomyum": "Tom Yum Prawn Soup",
+      "coconut": "Chilled Young Coconut",
+      "skewers": "Charcoal Skewers",
+      "seafood": "Grilled Crab Platter",
+      "coffee": "Latte & Croissant",
+      "ramen": "Hand-pulled Noodle Bowl",
+      "artifact": "Painted Pottery Jar",
+      "bell": "Temple Bronze Bell",
+      "mountainsea": "Coastal Sunrise Peaks"
+    }
   }
 }

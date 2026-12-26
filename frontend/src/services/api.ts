@@ -12,7 +12,10 @@ import type {
   ButlerProfile,
   ButlerSummary,
   ButlerTripDetail,
+  JournalTargetType,
+  ManualExhibitCategory,
   NewButlerMessage,
+  StopId,
   TripNotes,
 } from '@/types/butler'
 import { i18n } from '@/i18n'
@@ -554,6 +557,97 @@ export function chatWithButler(
     url: `${butlerPath(planId)}/chat`,
     data: body,
     timeout: BUTLER_CHAT_TIMEOUT_MS,
+  })
+}
+
+// ========== 旅行展柜与日记 ==========
+
+export function createJournalExhibit(
+  planId: string,
+  body: {
+    name: string
+    category: ManualExhibitCategory
+    day: number
+    date?: string
+    place?: string
+    art: string
+    first_entry?: string
+    entry_date?: string
+  }
+): Promise<TripNotes> {
+  return requestButler({
+    method: 'post',
+    url: `${butlerPath(planId)}/exhibits`,
+    data: body,
+  })
+}
+
+export function updateJournalExhibit(
+  planId: string,
+  exhibitId: string,
+  body: Partial<{
+    name: string
+    category: ManualExhibitCategory
+    day: number
+    date: string
+    place: string
+    art: string
+  }>
+): Promise<TripNotes> {
+  return requestButler({
+    method: 'put',
+    url: `${butlerPath(planId)}/exhibits/${encodeURIComponent(exhibitId)}`,
+    data: body,
+  })
+}
+
+export function deleteJournalExhibit(planId: string, exhibitId: string): Promise<TripNotes> {
+  return requestButler({
+    method: 'delete',
+    url: `${butlerPath(planId)}/exhibits/${encodeURIComponent(exhibitId)}`,
+  })
+}
+
+export function createJournalEntry(
+  planId: string,
+  body: {
+    target_type: JournalTargetType
+    target_id: string
+    text: string
+    date: string
+  }
+): Promise<TripNotes> {
+  return requestButler({
+    method: 'post',
+    url: `${butlerPath(planId)}/journal-entries`,
+    data: body,
+  })
+}
+
+export function updateJournalEntry(
+  planId: string,
+  entryId: string,
+  body: Partial<{ text: string; date: string }>
+): Promise<TripNotes> {
+  return requestButler({
+    method: 'put',
+    url: `${butlerPath(planId)}/journal-entries/${encodeURIComponent(entryId)}`,
+    data: body,
+  })
+}
+
+export function deleteJournalEntry(planId: string, entryId: string): Promise<TripNotes> {
+  return requestButler({
+    method: 'delete',
+    url: `${butlerPath(planId)}/journal-entries/${encodeURIComponent(entryId)}`,
+  })
+}
+
+export function setButlerStopArt(planId: string, stopId: StopId, art: string | null): Promise<TripNotes> {
+  return requestButler({
+    method: 'put',
+    url: `${butlerPath(planId)}/stop-arts/${encodeURIComponent(stopId)}`,
+    data: { art },
   })
 }
 

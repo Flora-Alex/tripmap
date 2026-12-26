@@ -50,9 +50,10 @@
               </a-button>
             </a-space>
           </div>
-          <!-- 单独一组：上面那组在手机上整个隐藏，而打卡主要在手机上用 -->
+          <!-- 单独一组：上面那组在手机上整个隐藏，而打卡和展柜主要在手机上也顺手能点 -->
           <div v-if="planId && !editMode" class="top-switch-actions poi-entry">
             <a-button type="default" @click="goCheckin">{{ t('result.goCheckin') }}</a-button>
+            <a-button type="default" @click="goJournal">{{ t('result.goJournal') }}</a-button>
           </div>
         </div>
 
@@ -1335,6 +1336,10 @@ const goBack = () => {
 
 const goCheckin = () => {
   router.push({ path: '/poi', query: { plan_id: planId.value } })
+}
+
+const goJournal = () => {
+  router.push({ path: '/journal', query: { plan_id: planId.value } })
 }
 
 // 滚动到指定区域
@@ -3080,6 +3085,7 @@ const drawRoutes = async (AMap: any, attractions: any[]): Promise<any[]> => {
 
 .poi-entry {
   display: flex !important;
+  gap: 6px;
   margin-left: 4px;
 }
 

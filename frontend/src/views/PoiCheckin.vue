@@ -83,6 +83,9 @@
             <p class="poi-head-meta">
               <span v-if="view.startDate">{{ shortDay(view.startDate) }} – {{ shortDay(view.endDate) }}</span>
               <span v-if="phaseText" class="poi-head-phase">{{ phaseText }}</span>
+              <button type="button" class="poi-head-journal" @click="goJournal">
+                {{ t('poi.head.goJournal') }} →
+              </button>
             </p>
             <div ref="barEl" class="poi-daybar" role="group" :aria-label="t('poi.head.days')">
               <button
@@ -112,6 +115,9 @@
                 <span>{{ t('poi.finish.visited', { n: view.visited }) }}</span>
                 <span v-if="view.skipped">{{ t('poi.finish.skipped', { n: view.skipped }) }}</span>
                 <span v-if="walkedText">{{ t('poi.finish.distance', { distance: walkedText }) }}</span>
+                <button type="button" class="poi-head-journal" @click="goJournal">
+                  {{ t('poi.head.goJournal') }} →
+                </button>
               </p>
               <div v-if="view.visited" class="poi-finish-stamps" aria-hidden="true" inert>
                 <StampSlot v-for="stop in visitedStops" :key="stop.id" :stop="stop" :burst="false" :big="false" />
@@ -421,7 +427,11 @@ const go = async (id: string) => {
 /** 点别的管家：只换地址，下面的侦听再去取，这样后退能回到上一个 */
 const pick = (id: string) => {
   if (id === queryPlanId.value) void go(id)
-  else void router.push({ path: '/poi', query: { ...route.query, plan_id: id } })
+  else void router.push({ path: '/poi', query: { plan_id: id } })
+}
+
+const goJournal = () => {
+  void router.push({ path: '/journal', query: planId.value ? { plan_id: planId.value } : {} })
 }
 
 const retry = () => init(wanted.value || undefined)
@@ -447,11 +457,31 @@ watch(
   async (id) => {
     settledPlan = ''
     if (!id || !view.value) return
-    mapScope.value = view.value.phase === 'after' || view.value.finished ? 'all' : 'day'
-    await nextTick()
-    settledPlan = id
-    // 只在刚进来时带一次。换管家时不滚，免得头像那一排跑掉
-    if (isFirstOpen) listRef.value?.revealTodo()
+    const qStop = isFirstOpen && typeof route.query.stop === 'string' ? findStop(route.query.stop) : null
+    const rawDay = isFirstOpen ? Number(route.query.day) : NaN
+    const qDay =
+      Number.isInteger(rawDay) && rawDay >= 1 && rawDay <= view.value.days.length ? rawDay - 1 : null
+
+    if (qStop) {
+      activeDay.value = qStop.dayIndex
+      mapScope.value = 'day'
+      selectedId.value = qStop.id
+      await nextTick()
+      settledPlan = id
+      void listRef.value?.reveal(qStop.id)
+    } else if (qDay !== null) {
+      activeDay.value = qDay
+      mapScope.value = 'day'
+      await nextTick()
+      settledPlan = id
+      void listRef.value?.revealDay(qDay)
+    } else {
+      mapScope.value = view.value.phase === 'after' || view.value.finished ? 'all' : 'day'
+      await nextTick()
+      settledPlan = id
+      // 只在刚进来时带一次。换管家时不滚，免得头像那一排跑掉
+      if (isFirstOpen) listRef.value?.revealTodo()
+    }
     isFirstOpen = false
   }
 )
@@ -1033,6 +1063,31 @@ onBeforeUnmount(() => {
 .poi-head-phase {
   color: var(--trip-blue-700);
   font-weight: 700;
+}
+
+.poi-head-journal {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid #9cc3e2;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--trip-blue-700);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.poi-head-journal:hover {
+  background: #fff;
+  border-color: var(--trip-blue-500);
+}
+
+.poi-head-journal:focus-visible {
+  outline: 2px solid var(--trip-blue-600);
+  outline-offset: 2px;
 }
 
 .poi-head-count {

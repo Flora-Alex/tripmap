@@ -36,8 +36,7 @@ const router = createRouter({
     {
       path: '/journal',
       name: 'Journal',
-      meta: { titleKey: 'home.nav.sections.journal' },
-      component: () => import('./views/SectionPlaceholder.vue')
+      component: () => import('./views/Journal.vue')
     }
   ]
 })

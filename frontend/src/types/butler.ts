@@ -83,6 +83,34 @@ export interface ButlerMessage {
 
 export type NewButlerMessage = Omit<ButlerMessage, 'id' | 'created_at'>
 
+export type JournalCategory = 'spot' | 'food' | 'local'
+export type ManualExhibitCategory = 'food' | 'local'
+export type JournalTargetType = 'spot' | 'exhibit'
+
+export interface JournalExhibit {
+  id: string
+  name: string
+  category: ManualExhibitCategory
+  /** 所属第几天（从 1 起） */
+  day: number
+  /** YYYY-MM-DD */
+  date: string
+  place: string
+  art: string
+  created_at: string
+}
+
+export interface JournalEntry {
+  id: string
+  target_type: JournalTargetType
+  target_id: string
+  text: string
+  /** YYYY-MM-DD */
+  date: string
+  created_at: string
+  updated_at: string | null
+}
+
 export interface TripNotes {
   plan_id: string
   /** 只在打卡状态或顺序变化时加 1；聊天、改资料不加 */
@@ -93,6 +121,12 @@ export interface TripNotes {
   messages: ButlerMessage[]
   /** 已经说过的主动消息，避免重复 */
   fired: string[]
+  /** 手动放入收藏盒的美食 / 当地特色展品 */
+  exhibits?: JournalExhibit[]
+  /** 挂在打卡点或手动展品底下的日记条目 */
+  journal_entries?: JournalEntry[]
+  /** 打卡点手动覆盖过的手绘小物件 key */
+  stop_arts?: Record<StopId, string>
   /** 能撤销的那次改动的 revision；等于当前 revision 才能撤销，否则为 null */
   undo_revision: number | null
   updated_at: string
