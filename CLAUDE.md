@@ -92,7 +92,7 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 
 | 目录 | 职责 |
 | --- | --- |
-| `api/routes/` | 接口与 WebSocket：`trip`（规划/任务/历史）、`poi`（景点图片）、`chat`（AI 问答）、`map`、`settings`（运行时配置）、`memory_routes`、`butlers`（行程管家、打卡记录与旅行展柜日记） |
+| `api/routes/` | 接口与 WebSocket：`trip`（规划/任务/历史）、`poi`（景点图片）、`chat`（AI 问答）、`map`、`settings`（运行时配置）、`memory_routes`、`butlers`（行程管家、打卡记录与旅行展柜日记）、`attractions`（景点推荐与 7 天磁盘缓存） |
 | `agents/` | `trip_planner_agent.py` —— 多智能体编排与 Prompt 模版，全局单例 |
 | `services/` | 外部集成：`llm_service`、`xhs_service`、`amap_service`、`google_map_service`、`map_dispatcher`、`chat_service`、`knowledge_graph_service`；打卡、管家与展柜：`butler_service`（存储、动作、撤销、展品与日记）、`butler_ai`（提示词与回答解析） |
 | `memory/` | 用户偏好记忆：权重衰减、合并、TOP-K 召回，内存/SQLite 双实现 |
@@ -104,7 +104,7 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 
 ### 运行时配置覆盖（`config.py`）优先级高于 .env
 
-前端设置面板（`NavBar.vue` 的 `a-modal`）可在线修改 LLM Key、小红书 Cookie、地图 Key 等 8 个字段，经 `PUT /api/settings` 写入 **`backend/runtime_settings.json`**（已 gitignore），并在进程内覆盖 `settings` 实例、同步回 `os.environ`。
+前端设置面板（`NavBar.vue` 的 `a-modal`）可在线修改 LLM Key、小红书 Cookie、地图 Key 等 8 个字段，经 `PUT /api/settings` 写入 **`backend/runtime_settings.json`**（已 gitignore），并在进程内覆盖 `settings` 实例、同步回 `os.environ`。`config.py` 在启动时记录初始 `_INITIAL_LLM_ENV`，清空运行时覆盖项时会还原初始环境或移除残留 `OPENAI_*` / `LLM_*` 变量；同时 `llm_service.get_llm()` 每次按当前有效 `api_key` / `base_url` / `model` 比对缓存实例，配置变更后无需重启即自动重建 `DirectOpenAILLM`。
 
 **改动配置相关代码时必须同步维护三处**，否则新配置不会生效：
 
@@ -177,6 +177,14 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 - **接口**：均挂在 `/api/butlers/{plan_id}/` 下 —— `POST /exhibits`、`PUT|DELETE /exhibits/{exhibit_id}`、`POST /journal-entries`、`PUT|DELETE /journal-entries/{entry_id}`、`PUT /stop-arts/{stop_id}`，同进程按 `plan_id` 加锁原子落盘并返回最新 `TripNotes`。
 - **前端**：路由 `/journal` → `frontend/src/views/Journal.vue` + `frontend/src/journal/art.ts`，复用 `composables/useButlerTrip.ts` 的行程切换与写队列，并与 `/result`、`/poi`（支持 `?plan_id=&stop=&day=` 定位）双向跳转联动。
 
+### 景点推荐与定制接力（`/attractions`）
+
+独立于整趟行程生成的轻量城市种草页，直接复用小红书游记提纯链路并带本地缓存：
+
+- **无损结构化抽取**：`services/xhs_service.py` 提供 `fetch_xhs_attraction_items(city, interest, language)`，从小红书笔记提纯结构化景点列表（中英名称、分类、推荐理由、建议时长、预约要求与并发地理编码坐标），供规划主链路 `search_xhs_attractions()` 与推荐接口共用；签名引擎与 `requests` 改为按需加载，未装签名依赖或未配密钥时仍可启动并读取本地缓存。
+- **7 天磁盘缓存**：`GET /api/attractions/recommend`（`api/routes/attractions.py`）按 `(city, interest, language)` 计算 16 位 SHA-256 键，原子落盘至 `backend/data/attraction_cache/{hash}.json`（已 gitignore，有效期 7 天，仅非空列表写盘）。`refresh=false` 时优先命中缓存（无需在线请求小红书或大模型），`cache_only=true` 供前端切换界面语言时仅探测本地缓存；异常统一包装为结构化 `{"detail": {"code", "message"}}`。
+- **想去清单与首页接力**：`frontend/src/views/Attractions.vue` 采用手绘和纸插画兜底 + `IntersectionObserver`（上限 3 并发）懒加载 `/api/poi/photo` 实景封面。「想去」清单按城市持久化在 `localStorage['tripstar.wishlist']`；点击「带入定制行程」写入一次性 `sessionStorage['tripstar.planSeed']`（`{ city, names }`）并跳转 `/`，由 `Landing.vue` 挂载时自动消费填入首城与补充意向框。
+
 ### 用户偏好记忆（默认关闭）
 
 由 `ENABLE_USER_MEMORY` 总开关控制，默认 `false`。开启后：规划时注入 TOP-K 高权重偏好到 Planner Prompt；行程生成成功后异步提取偏好入库（失败不影响主流程）。权重机制为惰性衰减（读取时按天数衰减 `MEMORY_DECAY_FACTOR`）、相同文本合并（上限 10.0）、低于 `MEMORY_THRESHOLD` 永久删除、低于 `MIN_INIT_WEIGHT` 拒绝入库。`MEMORY_USE_SQLITE` 切换内存/SQLite 存储。
@@ -187,13 +195,13 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 
 ### 路由与视图现状
 
-路由在 `main.ts:10` 内联定义，均懒加载（`vite.config.ts` 对 echarts / html2canvas / swiper / maps 做了 manualChunks 拆分）：
+路由在 `main.ts:10` 内联定义，5 条业务路由均已完整实现并懒加载（原占位视图 `views/SectionPlaceholder.vue` 已移除，`vite.config.ts` 对 echarts / html2canvas / swiper / maps 做了 manualChunks 拆分）：
 
-- `/` → `views/Landing.vue`（导航栏 + 三步表单 + 历史计划，支持 1–5 个城市各自设置天数）
+- `/` → `views/Landing.vue`（导航栏 + 三步表单 + 历史计划，支持 1–5 个城市各自设置天数，并接收 `tripstar.planSeed` 接力填表）
 - `/result` → `views/Result.vue`
+- `/attractions` → `views/Attractions.vue`（小红书游记景点推荐、想去清单与首页定制接力）
 - `/poi` → `views/PoiCheckin.vue`（POI 打卡与行程管家）
 - `/journal` → `views/Journal.vue`（旅行收藏格子盒展柜与日记）
-- `/attractions` → `views/SectionPlaceholder.vue`（景点推荐占位页）
 
 **`views/Home.vue`（885 行）是无人引用的遗留视图**，未挂路由。README 描述的「暗黑玻璃拟物风」实际只存在于这个死文件里。修改表单逻辑请改 `Landing.vue`，不要误改 `Home.vue`。
 
@@ -207,9 +215,9 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 
 没有 Pinia / Vuex。跨层协作依赖三种机制：
 
-- **视图间数据**：`sessionStorage`（`tripPlan` / `graphData` / `planId`）；
+- **视图间数据**：`sessionStorage`（`tripPlan` / `graphData` / `planId` / `tripstar.planSeed`）；
 - **配置变更广播**：`window` 自定义事件 `tripstar:runtime-settings-updated`（`api.ts:164` 派发，`Result.vue` 监听后重建地图）；
-- **用户身份**：`localStorage['tripstar.user_id']`。
+- **用户身份与收藏**：`localStorage['tripstar.user_id']`、`localStorage['tripstar.wishlist']`。
 
 ### 三个 AMap 密钥概念不可混用
 
@@ -231,7 +239,7 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 
 ### i18n
 
-`vue-i18n` Composition 模式（`legacy: false`）。支持 `zh-CN` / `ja-JP` / `en-US`，三个 bundle 键数一致（各 259 条）。语言解析顺序：localStorage(`tripstar-locale`) → `navigator.language`（按语言子标签前缀匹配）→ `zh-CN`。
+`vue-i18n` Composition 模式（`legacy: false`）。支持 `zh-CN` / `ja-JP` / `en-US`，三个 bundle 扁平键与插值占位符严格一致（各 841 条）。语言解析顺序：localStorage(`tripstar-locale`) → `navigator.language`（按语言子标签前缀匹配）→ `zh-CN`。
 
 语言通过**请求体字段** `language` 传给后端（`Landing.vue` 设 `language: getCurrentLocale()`），后端在三处按语言适配：Planner Prompt 追加语言要求、小红书提纯 Prompt 追加翻译指令、知识图谱标签走 `_I18N` 翻译表。注意 `/api/chat/ask` 与 `/api/poi/photo` **不传语言**，且 `chat_service.py` 的 SYSTEM_PROMPT 硬编码「使用中文回答」—— AI 问答目前实际不随界面语言切换。
 
@@ -242,7 +250,7 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 - **Python**：4 空格缩进；模块/函数/变量 `snake_case`，类与 Pydantic 模型 `PascalCase`；异步 I/O 用 `async`/`await`，阻塞调用必须包 `asyncio.to_thread`（现有代码对 `search_xhs_attractions`、`agent.run` 均如此处理）。
 - **Vue/TypeScript**：2 空格缩进、单引号、无分号；组件 `PascalCase.vue`，函数/变量 `camelCase`，接口/类型 `PascalCase`；内部导入用 `@/` 别名。
 - **提交**：Conventional Commits，如 `feat(trip): 支持多城市校验`、`fix(map): Google 失败时回退高德`；一次提交只处理一个主题，不混入格式化或无关重构。
-- `frontend/src/types/index.ts` 手工镜像后端 Pydantic schema（字段名、`snake_case`、嵌套结构一致）。改 `models/schemas.py` 时必须同步这里，否则类型会静默漂移 —— 目前已存在漂移：前端 `Attraction` 缺 `photos` / `poi_id` / `reservation_required` / `reservation_tips`，`WeatherInfo.day_temp` 前端声明 `number` 而后端是 `Union[int, str]`。
+- `frontend/src/types/index.ts` 手工镜像后端 Pydantic schema（字段名、`snake_case`、嵌套结构一致）。改 `models/schemas.py` 时必须同步这里，否则类型会静默漂移 —— 例如 `WeatherInfo.day_temp` 前端声明 `number` 而后端是 `Union[int, str]`。
 
 ## 安全约定
 
