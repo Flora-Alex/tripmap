@@ -92,9 +92,9 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 
 | 目录 | 职责 |
 | --- | --- |
-| `api/routes/` | 接口与 WebSocket：`trip`（规划/任务/历史）、`poi`（景点图片）、`chat`（AI 问答）、`map`、`settings`（运行时配置）、`memory_routes`、`butlers`（行程管家与打卡记录） |
+| `api/routes/` | 接口与 WebSocket：`trip`（规划/任务/历史）、`poi`（景点图片）、`chat`（AI 问答）、`map`、`settings`（运行时配置）、`memory_routes`、`butlers`（行程管家、打卡记录与旅行展柜日记） |
 | `agents/` | `trip_planner_agent.py` —— 多智能体编排与 Prompt 模版，全局单例 |
-| `services/` | 外部集成：`llm_service`、`xhs_service`、`amap_service`、`google_map_service`、`map_dispatcher`、`chat_service`、`knowledge_graph_service`；打卡与管家：`butler_service`（存储、动作、撤销）、`butler_ai`（提示词与回答解析） |
+| `services/` | 外部集成：`llm_service`、`xhs_service`、`amap_service`、`google_map_service`、`map_dispatcher`、`chat_service`、`knowledge_graph_service`；打卡、管家与展柜：`butler_service`（存储、动作、撤销、展品与日记）、`butler_ai`（提示词与回答解析） |
 | `memory/` | 用户偏好记忆：权重衰减、合并、TOP-K 召回，内存/SQLite 双实现 |
 | `models/schemas.py` | 全部 Pydantic 请求/响应模型 |
 
@@ -167,6 +167,16 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 - 管家不知道营业时间、实时天气、票价、步行时间，文案和提示词里都不能说；距离只有直线距离。
 - 前端：`views/PoiCheckin.vue` + `composables/useButlerTrip.ts`（状态、先变后存、写队列）+ `butler/`（规则、视图、距离）+ `components/poi/`。地图按 Google → 高德 → 手绘示意图（`SketchMap.vue`）依次回落，没有 key 时直接用示意图。
 
+### 旅行展柜与日记
+
+与打卡共用同一份 `backend/data/trip_notes/{plan_id}.json`（`TripNotes` 增量字段：`exhibits`、`journal_entries`、`stop_arts`），增删改展品、日记和外观不改 `revision`，也不影响打卡撤销栈。
+
+- **展柜来源**：行程景点作为打卡点自动入盒（已去亮出彩绘小物件，待去压出木盒凹槽，跳过不入盒）；用户还可手动放入美食（`food`）或当地特色（`local`）展品（`exhibits`，单盒上限 200 件，创建时可原子附带首条日记）。
+- **日记依附**：每条日记（`journal_entries`，单盒上限 500 条）通过 `target_type`（`spot` | `exhibit`）+ `target_id` 挂在具体打卡点或手动展品下，记录日期与正文；删除手动展品会级联清理其下全部日记。
+- **手绘物件外观**：`frontend/src/journal/art.ts` 内置 36 款 100×100 无内部 ID 冲突的手绘 SVG 小物件与 6 款和纸衬底（后端 `VALID_ARTS` 白名单同步校验）；打卡点默认按名称正则匹配物件，也可写 `stop_arts[stop_id]` 手动覆盖或恢复默认。
+- **接口**：均挂在 `/api/butlers/{plan_id}/` 下 —— `POST /exhibits`、`PUT|DELETE /exhibits/{exhibit_id}`、`POST /journal-entries`、`PUT|DELETE /journal-entries/{entry_id}`、`PUT /stop-arts/{stop_id}`，同进程按 `plan_id` 加锁原子落盘并返回最新 `TripNotes`。
+- **前端**：路由 `/journal` → `frontend/src/views/Journal.vue` + `frontend/src/journal/art.ts`，复用 `composables/useButlerTrip.ts` 的行程切换与写队列，并与 `/result`、`/poi`（支持 `?plan_id=&stop=&day=` 定位）双向跳转联动。
+
 ### 用户偏好记忆（默认关闭）
 
 由 `ENABLE_USER_MEMORY` 总开关控制，默认 `false`。开启后：规划时注入 TOP-K 高权重偏好到 Planner Prompt；行程生成成功后异步提取偏好入库（失败不影响主流程）。权重机制为惰性衰减（读取时按天数衰减 `MEMORY_DECAY_FACTOR`）、相同文本合并（上限 10.0）、低于 `MEMORY_THRESHOLD` 永久删除、低于 `MIN_INIT_WEIGHT` 拒绝入库。`MEMORY_USE_SQLITE` 切换内存/SQLite 存储。
@@ -177,10 +187,13 @@ services/knowledge_graph_service.py  build_knowledge_graph()  → ECharts 节点
 
 ### 路由与视图现状
 
-路由在 `main.ts:10` 内联定义，**只有两条**，均懒加载（`vite.config.ts` 对 echarts / html2canvas / swiper / maps 做了 manualChunks 拆分）：
+路由在 `main.ts:10` 内联定义，均懒加载（`vite.config.ts` 对 echarts / html2canvas / swiper / maps 做了 manualChunks 拆分）：
 
 - `/` → `views/Landing.vue`（导航栏 + 三步表单 + 历史计划，支持 1–5 个城市各自设置天数）
 - `/result` → `views/Result.vue`
+- `/poi` → `views/PoiCheckin.vue`（POI 打卡与行程管家）
+- `/journal` → `views/Journal.vue`（旅行收藏格子盒展柜与日记）
+- `/attractions` → `views/SectionPlaceholder.vue`（景点推荐占位页）
 
 **`views/Home.vue`（885 行）是无人引用的遗留视图**，未挂路由。README 描述的「暗黑玻璃拟物风」实际只存在于这个死文件里。修改表单逻辑请改 `Landing.vue`，不要误改 `Home.vue`。
 
