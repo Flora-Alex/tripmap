@@ -14,7 +14,12 @@ from ...models.schemas import (
     ButlerChatRequest,
     ButlerMessagesRequest,
     ButlerProfileRequest,
+    ButlerStopArtRequest,
     ButlerUndoRequest,
+    JournalEntryCreateRequest,
+    JournalEntryUpdateRequest,
+    JournalExhibitCreateRequest,
+    JournalExhibitUpdateRequest,
 )
 from ...services import butler_service
 from ...services.butler_ai import ask_butler
@@ -198,4 +203,73 @@ async def chat(plan_id: str, payload: ButlerChatRequest):
         raise _http_error(502, "ai_failed", "大模型暂时没有回应") from e
 
     notes = await butler_service.append_chat(plan_id, plan, message, reply, proposal)
+    return _ok(butler_service.to_public(notes))
+
+
+# ============ 旅行展柜与日记接口 ============
+
+@router.post("/{plan_id}/exhibits", summary="往收藏盒里放一件美食或当地特色")
+async def create_exhibit(plan_id: str, payload: JournalExhibitCreateRequest):
+    notes = await butler_service.create_exhibit(
+        plan_id,
+        _load_plan(plan_id),
+        name=payload.name,
+        category=payload.category,
+        day=payload.day,
+        art=payload.art,
+        exhibit_date=payload.date,
+        place=payload.place,
+        first_entry=payload.first_entry,
+        entry_date=payload.entry_date,
+    )
+    return _ok(butler_service.to_public(notes))
+
+
+@router.put("/{plan_id}/exhibits/{exhibit_id}", summary="修改手动放入的展品信息或外观")
+async def update_exhibit(plan_id: str, exhibit_id: str, payload: JournalExhibitUpdateRequest):
+    patch = payload.model_dump(exclude_none=True)
+    notes = await butler_service.update_exhibit(plan_id, _load_plan(plan_id), exhibit_id, patch)
+    return _ok(butler_service.to_public(notes))
+
+
+@router.delete("/{plan_id}/exhibits/{exhibit_id}", summary="移出手动展品并级联清理其日记")
+async def delete_exhibit(plan_id: str, exhibit_id: str):
+    notes = await butler_service.delete_exhibit(plan_id, _load_plan(plan_id), exhibit_id)
+    return _ok(butler_service.to_public(notes))
+
+
+@router.post("/{plan_id}/journal-entries", summary="在打卡点或展品底下新增一则日记")
+async def create_journal_entry(plan_id: str, payload: JournalEntryCreateRequest):
+    notes = await butler_service.create_journal_entry(
+        plan_id,
+        _load_plan(plan_id),
+        target_type=payload.target_type,
+        target_id=payload.target_id,
+        text=payload.text,
+        entry_date=payload.date,
+    )
+    return _ok(butler_service.to_public(notes))
+
+
+@router.put("/{plan_id}/journal-entries/{entry_id}", summary="修改单条日记")
+async def update_journal_entry(plan_id: str, entry_id: str, payload: JournalEntryUpdateRequest):
+    notes = await butler_service.update_journal_entry(
+        plan_id,
+        _load_plan(plan_id),
+        entry_id,
+        text=payload.text,
+        entry_date=payload.date,
+    )
+    return _ok(butler_service.to_public(notes))
+
+
+@router.delete("/{plan_id}/journal-entries/{entry_id}", summary="删除单条日记")
+async def delete_journal_entry(plan_id: str, entry_id: str):
+    notes = await butler_service.delete_journal_entry(plan_id, _load_plan(plan_id), entry_id)
+    return _ok(butler_service.to_public(notes))
+
+
+@router.put("/{plan_id}/stop-arts/{stop_id}", summary="设置或恢复打卡点的手绘小物件外观")
+async def set_stop_art(plan_id: str, stop_id: str, payload: ButlerStopArtRequest):
+    notes = await butler_service.set_stop_art(plan_id, _load_plan(plan_id), stop_id, payload.art)
     return _ok(butler_service.to_public(notes))

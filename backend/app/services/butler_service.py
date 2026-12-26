@@ -21,10 +21,27 @@ from typing import Any, Dict, List, Optional
 
 MAX_ACTIONS = 60
 MAX_MESSAGES = 200
+MAX_EXHIBITS = 200
+MAX_JOURNAL_ENTRIES = 500
 TEXT_MAX = 2000
 NOTE_MAX = 200
 NAME_MAX = 12
 RULES_MAX = 300
+EXHIBIT_NAME_MAX = 40
+EXHIBIT_PLACE_MAX = 60
+ENTRY_TEXT_MAX = 500
+
+VALID_ARTS = frozenset({
+    # 原有 21 款
+    "torii", "kiyomizu", "lantern", "kinkaku", "rockgarden",
+    "bamboo", "castle", "bridge", "ema", "bell",
+    "tower", "whaleshark", "console", "matcha", "yudofu",
+    "takoyaki", "dango", "ramen", "fan", "foxmask", "omamori",
+    # 扩充 15 款（西北敦煌 / 东南亚曼谷 / 通用旅行物，共 36 款）
+    "mogao", "crescent", "camel", "apsaras", "skewers",
+    "chedi", "tuktuk", "mangorice", "tomyum", "coconut",
+    "coffee", "seafood", "postcard", "artifact", "mountainsea",
+})
 
 _NOTES_DIR = Path(__file__).resolve().parents[2] / "data" / "trip_notes"
 _TASKS_DIR = _NOTES_DIR.parent / "trip_tasks"
@@ -155,6 +172,30 @@ def _check_stop_id(plan: Dict[str, Any], value: Any) -> str:
     return value
 
 
+def _check_day_num(plan: Dict[str, Any], value: Any) -> int:
+    """从 1 起的第几天（1..行程天数）。"""
+    day_limit = max(1, len(plan_days(plan)))
+    is_valid = isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= day_limit
+    if not is_valid:
+        raise InvalidInputError("bad_day", "行程里没有这一天")
+    return value
+
+
+def _check_art(value: Any) -> str:
+    if not isinstance(value, str) or value not in VALID_ARTS:
+        raise InvalidInputError("bad_art", "不认识这个小物件样式")
+    return value
+
+
+def _default_day_date(plan: Dict[str, Any], day_num: int) -> str:
+    days = plan_days(plan)
+    if 1 <= day_num <= len(days):
+        planned = day_date(plan, day_num - 1)
+        if planned:
+            return planned
+    return date.today().isoformat()
+
+
 def _now() -> str:
     """带时区的当前时间，浏览器在哪个时区都能换算对。"""
     return datetime.now().astimezone().isoformat(timespec="seconds")
@@ -187,6 +228,9 @@ def default_notes(plan_id: str, plan: Dict[str, Any]) -> Dict[str, Any]:
         "butler": default_profile(plan_id),
         "messages": [],
         "fired": [],
+        "exhibits": [],
+        "journal_entries": [],
+        "stop_arts": {},
         "undo": None,
         "updated_at": "",
     }
@@ -406,6 +450,85 @@ def _load_file(plan_id: str, plan: Dict[str, Any]) -> Dict[str, Any]:
 
     known = plan_stops(plan)
     undo = as_dict(saved.get("undo"))
+    day_limit = max(1, len(plan_days(plan)))
+
+    exhibits: List[Dict[str, Any]] = []
+    known_exhibits = set()
+    for item in as_list(saved.get("exhibits")):
+        if not isinstance(item, dict):
+            continue
+        ex_id = item.get("id")
+        ex_name = item.get("name")
+        ex_cat = item.get("category")
+        if (
+            not isinstance(ex_id, str)
+            or not ex_id
+            or ex_id in known_exhibits
+            or not isinstance(ex_name, str)
+            or not ex_name.strip()
+            or ex_cat not in ("food", "local")
+        ):
+            continue
+        raw_day = item.get("day")
+        day_num = raw_day if isinstance(raw_day, int) and not isinstance(raw_day, bool) else 1
+        day_num = min(day_limit, max(1, day_num))
+        ex_date = item.get("date") if is_date(item.get("date")) else _default_day_date(plan, day_num)
+        ex_place = item.get("place") if isinstance(item.get("place"), str) else ""
+        ex_art = item.get("art") if item.get("art") in VALID_ARTS else ("ramen" if ex_cat == "food" else "postcard")
+        exhibits.append({
+            "id": ex_id,
+            "name": ex_name.strip()[:EXHIBIT_NAME_MAX],
+            "category": ex_cat,
+            "day": day_num,
+            "date": ex_date,
+            "place": ex_place.strip()[:EXHIBIT_PLACE_MAX],
+            "art": ex_art,
+            "created_at": item.get("created_at") if isinstance(item.get("created_at"), str) else "",
+        })
+        known_exhibits.add(ex_id)
+
+    journal_entries: List[Dict[str, Any]] = []
+    seen_entries = set()
+    for entry in as_list(saved.get("journal_entries")):
+        if not isinstance(entry, dict):
+            continue
+        je_id = entry.get("id")
+        t_type = entry.get("target_type")
+        t_id = entry.get("target_id")
+        je_text = entry.get("text")
+        if (
+            not isinstance(je_id, str)
+            or not je_id
+            or je_id in seen_entries
+            or t_type not in ("spot", "exhibit")
+            or not isinstance(t_id, str)
+            or not isinstance(je_text, str)
+            or not je_text.strip()
+        ):
+            continue
+        if t_type == "spot" and t_id not in known:
+            continue
+        if t_type == "exhibit" and t_id not in known_exhibits:
+            continue
+        je_date = entry.get("date") if is_date(entry.get("date")) else date.today().isoformat()
+        raw_updated = entry.get("updated_at")
+        journal_entries.append({
+            "id": je_id,
+            "target_type": t_type,
+            "target_id": t_id,
+            "text": je_text.strip()[:ENTRY_TEXT_MAX],
+            "date": je_date,
+            "created_at": entry.get("created_at") if isinstance(entry.get("created_at"), str) else "",
+            "updated_at": raw_updated if isinstance(raw_updated, str) and raw_updated else None,
+        })
+        seen_entries.add(je_id)
+
+    stop_arts = {
+        k: v
+        for k, v in as_dict(saved.get("stop_arts")).items()
+        if k in known and isinstance(v, str) and v in VALID_ARTS
+    }
+
     return {
         "plan_id": plan_id,
         "revision": saved["revision"],
@@ -414,6 +537,9 @@ def _load_file(plan_id: str, plan: Dict[str, Any]) -> Dict[str, Any]:
         "butler": {**notes["butler"], **saved["butler"]},
         "messages": [m for m in saved["messages"] if isinstance(m, dict)],
         "fired": saved["fired"],
+        "exhibits": exhibits,
+        "journal_entries": journal_entries,
+        "stop_arts": stop_arts,
         "undo": undo if undo.keys() >= {"revision", "stops", "layout"} else None,
         "updated_at": saved.get("updated_at") or "",
     }
@@ -607,6 +733,235 @@ async def dismiss_proposal(plan_id: str, plan: Dict[str, Any], message_id: str) 
         notes = await _read(plan_id, plan)
         _open_proposal(notes, message_id)["status"] = "dismissed"
         await _write(plan_id, notes)
+        return notes
+
+
+# ============ 旅行展柜与日记操作 ============
+
+async def create_exhibit(
+    plan_id: str,
+    plan: Dict[str, Any],
+    *,
+    name: str,
+    category: str,
+    day: int,
+    art: str,
+    exhibit_date: Optional[str] = None,
+    place: str = "",
+    first_entry: Optional[str] = None,
+    entry_date: Optional[str] = None,
+) -> Dict[str, Any]:
+    """新增手动展品；带 first_entry 时同一把锁里原子写入首条日记。"""
+    clean_name = clean_text(name, EXHIBIT_NAME_MAX)
+    if not clean_name:
+        raise InvalidInputError("empty_name", "请先给展品起个名字")
+    if category not in ("food", "local"):
+        raise InvalidInputError("bad_category", "展品类别只能是美食或当地特色")
+    day_num = _check_day_num(plan, day)
+    clean_art = _check_art(art)
+    clean_place = clean_text(place, EXHIBIT_PLACE_MAX)
+    resolved_date = check_date(exhibit_date) if exhibit_date else _default_day_date(plan, day_num)
+
+    clean_first = clean_text(first_entry, ENTRY_TEXT_MAX) if first_entry is not None else ""
+    resolved_entry_date = check_date(entry_date) if entry_date else resolved_date
+
+    async with _lock_for(plan_id):
+        notes = await _read(plan_id, plan)
+        if len(notes["exhibits"]) >= MAX_EXHIBITS:
+            raise InvalidInputError("too_many_exhibits", f"一座收藏盒最多放 {MAX_EXHIBITS} 件手动展品")
+        if clean_first and len(notes["journal_entries"]) >= MAX_JOURNAL_ENTRIES:
+            raise InvalidInputError("too_many_entries", f"日记最多记录 {MAX_JOURNAL_ENTRIES} 条")
+
+        now = _now()
+        exhibit_id = f"ex_{uuid.uuid4().hex[:10]}"
+        notes["exhibits"].append({
+            "id": exhibit_id,
+            "name": clean_name,
+            "category": category,
+            "day": day_num,
+            "date": resolved_date,
+            "place": clean_place,
+            "art": clean_art,
+            "created_at": now,
+        })
+        if clean_first:
+            notes["journal_entries"].append({
+                "id": f"je_{uuid.uuid4().hex[:10]}",
+                "target_type": "exhibit",
+                "target_id": exhibit_id,
+                "text": clean_first,
+                "date": resolved_entry_date,
+                "created_at": now,
+                "updated_at": None,
+            })
+        await _write(plan_id, notes)
+        return notes
+
+
+async def update_exhibit(
+    plan_id: str,
+    plan: Dict[str, Any],
+    exhibit_id: str,
+    patch: Dict[str, Any],
+) -> Dict[str, Any]:
+    """修改手动展品的名字、类别、所属天/日期、地点或小物件样式。"""
+    updates: Dict[str, Any] = {}
+    if "name" in patch and patch["name"] is not None:
+        clean_name = clean_text(patch["name"], EXHIBIT_NAME_MAX)
+        if not clean_name:
+            raise InvalidInputError("empty_name", "请先给展品起个名字")
+        updates["name"] = clean_name
+    if "category" in patch and patch["category"] is not None:
+        if patch["category"] not in ("food", "local"):
+            raise InvalidInputError("bad_category", "展品类别只能是美食或当地特色")
+        updates["category"] = patch["category"]
+    if "day" in patch and patch["day"] is not None:
+        updates["day"] = _check_day_num(plan, patch["day"])
+    if "date" in patch and patch["date"] is not None:
+        updates["date"] = check_date(patch["date"])
+    if "place" in patch and patch["place"] is not None:
+        updates["place"] = clean_text(patch["place"], EXHIBIT_PLACE_MAX)
+    if "art" in patch and patch["art"] is not None:
+        updates["art"] = _check_art(patch["art"])
+
+    async with _lock_for(plan_id):
+        notes = await _read(plan_id, plan)
+        target = next((item for item in notes["exhibits"] if item["id"] == exhibit_id), None)
+        if not target:
+            raise NotFoundError("exhibit_not_found", "找不到这件展品")
+
+        if "day" in updates and "date" not in updates and updates["day"] != target["day"]:
+            updates["date"] = _default_day_date(plan, updates["day"])
+
+        changed = any(target.get(k) != v for k, v in updates.items())
+        if changed:
+            target.update(updates)
+            await _write(plan_id, notes)
+        return notes
+
+
+async def delete_exhibit(plan_id: str, plan: Dict[str, Any], exhibit_id: str) -> Dict[str, Any]:
+    """移出手动展品，并级联清理挂在它底下的全部日记条目。"""
+    async with _lock_for(plan_id):
+        notes = await _read(plan_id, plan)
+        before_len = len(notes["exhibits"])
+        notes["exhibits"] = [item for item in notes["exhibits"] if item["id"] != exhibit_id]
+        if len(notes["exhibits"]) == before_len:
+            raise NotFoundError("exhibit_not_found", "找不到这件展品")
+
+        notes["journal_entries"] = [
+            entry
+            for entry in notes["journal_entries"]
+            if not (entry["target_type"] == "exhibit" and entry["target_id"] == exhibit_id)
+        ]
+        await _write(plan_id, notes)
+        return notes
+
+
+async def create_journal_entry(
+    plan_id: str,
+    plan: Dict[str, Any],
+    *,
+    target_type: str,
+    target_id: str,
+    text: str,
+    entry_date: str,
+) -> Dict[str, Any]:
+    """在某个打卡点或手动展品底下新增一则日记。"""
+    if target_type not in ("spot", "exhibit"):
+        raise InvalidInputError("bad_target_type", "日记只能挂在打卡点或展品底下")
+    if target_type == "spot":
+        _check_stop_id(plan, target_id)
+    clean_body = clean_text(text, ENTRY_TEXT_MAX)
+    if not clean_body:
+        raise InvalidInputError("empty_text", "日记内容不能为空")
+    checked_date = check_date(entry_date)
+
+    async with _lock_for(plan_id):
+        notes = await _read(plan_id, plan)
+        if target_type == "exhibit" and not any(item["id"] == target_id for item in notes["exhibits"]):
+            raise NotFoundError("exhibit_not_found", "找不到这件展品")
+        if len(notes["journal_entries"]) >= MAX_JOURNAL_ENTRIES:
+            raise InvalidInputError("too_many_entries", f"日记最多记录 {MAX_JOURNAL_ENTRIES} 条")
+
+        notes["journal_entries"].append({
+            "id": f"je_{uuid.uuid4().hex[:10]}",
+            "target_type": target_type,
+            "target_id": target_id,
+            "text": clean_body,
+            "date": checked_date,
+            "created_at": _now(),
+            "updated_at": None,
+        })
+        await _write(plan_id, notes)
+        return notes
+
+
+async def update_journal_entry(
+    plan_id: str,
+    plan: Dict[str, Any],
+    entry_id: str,
+    *,
+    text: Optional[str] = None,
+    entry_date: Optional[str] = None,
+) -> Dict[str, Any]:
+    """修改单条日记的正文或日期。"""
+    updates: Dict[str, Any] = {}
+    if text is not None:
+        clean_body = clean_text(text, ENTRY_TEXT_MAX)
+        if not clean_body:
+            raise InvalidInputError("empty_text", "日记内容不能为空")
+        updates["text"] = clean_body
+    if entry_date is not None:
+        updates["date"] = check_date(entry_date)
+
+    async with _lock_for(plan_id):
+        notes = await _read(plan_id, plan)
+        target = next((entry for entry in notes["journal_entries"] if entry["id"] == entry_id), None)
+        if not target:
+            raise NotFoundError("entry_not_found", "找不到这条日记")
+
+        changed = any(target.get(k) != v for k, v in updates.items())
+        if changed:
+            target.update(updates)
+            target["updated_at"] = _now()
+            await _write(plan_id, notes)
+        return notes
+
+
+async def delete_journal_entry(plan_id: str, plan: Dict[str, Any], entry_id: str) -> Dict[str, Any]:
+    """删除单条日记。"""
+    async with _lock_for(plan_id):
+        notes = await _read(plan_id, plan)
+        before_len = len(notes["journal_entries"])
+        notes["journal_entries"] = [entry for entry in notes["journal_entries"] if entry["id"] != entry_id]
+        if len(notes["journal_entries"]) == before_len:
+            raise NotFoundError("entry_not_found", "找不到这条日记")
+
+        await _write(plan_id, notes)
+        return notes
+
+
+async def set_stop_art(
+    plan_id: str,
+    plan: Dict[str, Any],
+    stop_id: str,
+    art: Optional[str],
+) -> Dict[str, Any]:
+    """设置或清除打卡点的手绘小物件覆盖。"""
+    _check_stop_id(plan, stop_id)
+    clean_art = _check_art(art) if art else None
+
+    async with _lock_for(plan_id):
+        notes = await _read(plan_id, plan)
+        current = notes["stop_arts"].get(stop_id)
+        if clean_art is None:
+            if stop_id in notes["stop_arts"]:
+                notes["stop_arts"].pop(stop_id, None)
+                await _write(plan_id, notes)
+        elif current != clean_art:
+            notes["stop_arts"][stop_id] = clean_art
+            await _write(plan_id, notes)
         return notes
 
 

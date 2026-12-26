@@ -357,3 +357,46 @@ class ButlerChatRequest(BaseModel):
     today: str = Field(..., description="用户当地日期 YYYY-MM-DD")
     now: str = Field(..., description="用户当地时间 HH:mm")
     butler_name: str = Field(default="", description="管家现在显示的名字")
+
+
+# ============ 旅行展柜与日记 ============
+
+class JournalExhibitCreateRequest(BaseModel):
+    """新增手动展品请求（可同时附带首条日记）"""
+    name: str = Field(..., description="展品名字，1-40 字")
+    category: Literal["food", "local"] = Field(..., description="展品类别：food 美食 / local 当地特色")
+    day: int = Field(..., ge=1, description="所属第几天（从 1 起）")
+    date: Optional[str] = Field(default=None, description="日期 YYYY-MM-DD，缺省取当天行程日期")
+    place: str = Field(default="", description="地点，0-60 字")
+    art: str = Field(..., description="手绘小物件 key")
+    first_entry: Optional[str] = Field(default=None, description="可选首条日记正文，1-500 字")
+    entry_date: Optional[str] = Field(default=None, description="首条日记日期 YYYY-MM-DD，缺省同展品日期")
+
+
+class JournalExhibitUpdateRequest(BaseModel):
+    """修改手动展品请求，只传要改的字段"""
+    name: Optional[str] = Field(default=None, description="展品名字，1-40 字")
+    category: Optional[Literal["food", "local"]] = Field(default=None, description="展品类别")
+    day: Optional[int] = Field(default=None, ge=1, description="所属第几天（从 1 起）")
+    date: Optional[str] = Field(default=None, description="日期 YYYY-MM-DD")
+    place: Optional[str] = Field(default=None, description="地点，0-60 字")
+    art: Optional[str] = Field(default=None, description="手绘小物件 key")
+
+
+class JournalEntryCreateRequest(BaseModel):
+    """新增日记条目请求"""
+    target_type: Literal["spot", "exhibit"] = Field(..., description="挂载对象类型：spot 打卡点 / exhibit 手动展品")
+    target_id: str = Field(..., description="景点 stop_id 或手动展品 exhibit_id")
+    text: str = Field(..., description="日记正文，1-500 字")
+    date: str = Field(..., description="记录日期 YYYY-MM-DD")
+
+
+class JournalEntryUpdateRequest(BaseModel):
+    """修改日记条目请求"""
+    text: Optional[str] = Field(default=None, description="日记正文，1-500 字")
+    date: Optional[str] = Field(default=None, description="记录日期 YYYY-MM-DD")
+
+
+class ButlerStopArtRequest(BaseModel):
+    """设置打卡点手绘物件外观覆盖（传空或 null 恢复自动匹配）"""
+    art: Optional[str] = Field(default=None, description="手绘小物件 key，空字符串或 null 表示恢复默认")
