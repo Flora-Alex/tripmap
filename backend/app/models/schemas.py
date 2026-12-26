@@ -400,3 +400,49 @@ class JournalEntryUpdateRequest(BaseModel):
 class ButlerStopArtRequest(BaseModel):
     """设置打卡点手绘物件外观覆盖（传空或 null 恢复自动匹配）"""
     art: Optional[str] = Field(default=None, description="手绘小物件 key，空字符串或 null 表示恢复默认")
+
+
+# ============ 景点推荐 ============
+
+class AttractionLocation(BaseModel):
+    """推荐景点坐标（兼容 {lng, lat} 与 {longitude, latitude}）"""
+    lng: float = Field(..., description="经度")
+    lat: float = Field(..., description="纬度")
+
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_coords(cls, v: Any) -> Any:
+        if isinstance(v, dict):
+            if "lng" not in v and "longitude" in v:
+                return {"lng": v["longitude"], "lat": v.get("latitude")}
+        return v
+
+
+class AttractionRecommendationItem(BaseModel):
+    """单条小红书游记提纯景点推荐（不编造评分和票价）"""
+    name: str = Field(..., description="当前语言展示名")
+    name_zh: str = Field(..., description="简体中文名，供 /api/poi/photo 搜图使用")
+    name_en: Optional[str] = Field(default="", description="英文名，可选")
+    category: Optional[str] = Field(default="", description="景点类别，可选")
+    reason: str = Field(default="", description="游记推荐理由/避坑亮点")
+    duration: Optional[int] = Field(default=None, description="建议游玩时长（分钟）")
+    reservation_required: bool = Field(default=False, description="是否需要提前预约")
+    reservation_tips: Optional[str] = Field(default="", description="预约相关提示，可选")
+    location: Optional[AttractionLocation] = Field(default=None, description="地理坐标 {lng, lat}，可选")
+
+
+class AttractionRecommendationData(BaseModel):
+    """城市景点推荐结果载荷"""
+    city: str = Field(..., description="目标城市")
+    interest: str = Field(default="", description="兴趣筛选词（空字符串表示不限）")
+    language: Literal["zh", "en", "ja"] = Field(default="zh", description="归一化语言代码")
+    fetched_at: str = Field(..., description="抓取时间 ISO-8601")
+    from_cache: bool = Field(default=False, description="是否来自 7 天磁盘缓存")
+    items: List[AttractionRecommendationItem] = Field(default_factory=list, description="推荐景点列表")
+
+
+class AttractionRecommendationResponse(BaseModel):
+    """城市景点推荐接口标准响应信封"""
+    success: bool = Field(default=True, description="是否成功")
+    message: str = Field(default="", description="消息")
+    data: AttractionRecommendationData = Field(..., description="推荐数据")

@@ -65,48 +65,52 @@ class DirectOpenAILLM:
 
 def get_llm() -> DirectOpenAILLM:
     """
-    获取LLM实例(单例模式)
+    获取LLM实例(单例模式，若运行时配置发生变化则自动重建)
     
     Returns:
         HelloAgentsLLM实例
     """
     global _llm_instance
-    
-    if _llm_instance is None:
-        settings = get_settings()
+
+    settings = get_settings()
+    api_key = (
+        settings.openai_api_key
+        or os.getenv("LLM_API_KEY")
+        or os.getenv("OPENAI_API_KEY")
+        or ""
+    )
+    base_url = (
+        settings.openai_base_url
+        or os.getenv("LLM_BASE_URL")
+        or os.getenv("OPENAI_BASE_URL")
+        or "https://api.openai.com/v1"
+    ).rstrip("/")
+    model = (
+        settings.openai_model
+        or os.getenv("LLM_MODEL_ID")
+        or os.getenv("OPENAI_MODEL")
+        or "gpt-4"
+    )
+    timeout = int(os.getenv("LLM_TIMEOUT", "60"))
+
+    if (
+        _llm_instance is None
+        or _llm_instance.api_key != api_key
+        or _llm_instance.base_url != base_url
+        or _llm_instance.model != model
+    ):
         _clear_system_proxy_env()
-
-        api_key = (
-            settings.openai_api_key
-            or os.getenv("LLM_API_KEY")
-            or os.getenv("OPENAI_API_KEY")
-            or ""
-        )
-        base_url = (
-            settings.openai_base_url
-            or os.getenv("LLM_BASE_URL")
-            or os.getenv("OPENAI_BASE_URL")
-            or "https://api.openai.com/v1"
-        )
-        model = (
-            settings.openai_model
-            or os.getenv("LLM_MODEL_ID")
-            or os.getenv("OPENAI_MODEL")
-            or "gpt-4"
-        )
-        timeout = int(os.getenv("LLM_TIMEOUT", "60"))
-
         _llm_instance = DirectOpenAILLM(
             model=model,
             api_key=api_key,
             base_url=base_url,
             timeout=timeout,
         )
-        
+
         print(f"✅ LLM服务初始化成功")
         print(f"   提供商: {_llm_instance.provider}")
         print(f"   模型: {_llm_instance.model}")
-    
+
     return _llm_instance
 
 

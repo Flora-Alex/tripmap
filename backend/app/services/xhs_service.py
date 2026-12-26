@@ -13,12 +13,20 @@ import threading
 import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
-import requests
 import httpx
 from typing import List, Dict, Any, Optional
 from ..config import get_settings
-from .llm_service import get_llm
-from .xhs_sign.sign_util import generate_request_params, splice_str, generate_x_b3_traceid, trans_cookies
+
+try:
+    import requests
+except ImportError:  # 轻量环境未安装 requests 时允许后端正常启动并命中本地缓存
+    requests = None  # type: ignore[assignment]
+
+_REQUESTS_NET_ERRORS: tuple[type[BaseException], ...] = (
+    (requests.Timeout, requests.ConnectionError)
+    if requests is not None
+    else (TimeoutError, ConnectionError)
+)
 
 logger = logging.getLogger(__name__)
 _amap_geocode_warning_lock = threading.Lock()
@@ -30,9 +38,44 @@ class XHSCookieExpiredError(Exception):
     pass
 
 
+class XHSNotConfiguredError(XHSCookieExpiredError):
+    """小红书 Cookie 未配置异常（继承 XHSCookieExpiredError 保持主链路兼容）"""
+    pass
+
+
 class XHSFetchError(Exception):
     """小红书普通抓取异常；区别于 Cookie 过期/风控。"""
     pass
+
+
+class XHSLLMNotConfiguredError(Exception):
+    """大模型 API Key 未配置异常"""
+    pass
+
+
+class XHSLLMExtractError(Exception):
+    """大模型提纯小红书游记失败异常"""
+    pass
+
+
+def is_xhs_cookie_configured() -> bool:
+    """当前运行时是否已配置非空的小红书 Cookie。"""
+    settings = get_settings()
+    return bool(settings.xhs_cookie and normalize_xhs_cookie(settings.xhs_cookie))
+
+
+def is_llm_key_configured() -> bool:
+    """当前运行时是否已配置大模型 API Key。"""
+    import os
+
+    settings = get_settings()
+    api_key = (
+        settings.openai_api_key
+        or os.getenv("LLM_API_KEY")
+        or os.getenv("OPENAI_API_KEY")
+        or ""
+    )
+    return bool(api_key.strip())
 
 
 # ============ Cookie 处理 ============
@@ -85,6 +128,14 @@ class XhsNativeClient:
     BASE_URL = "https://edith.xiaohongshu.com"
 
     def __init__(self, cookies_str: str):
+        if requests is None:
+            raise XHSFetchError("当前运行环境未安装 requests 依赖，无法发起小红书在线请求")
+        try:
+            from .xhs_sign.sign_util import generate_request_params, generate_x_b3_traceid
+        except Exception as e:
+            raise XHSFetchError(f"小红书签名引擎初始化失败: {e}") from e
+        self._generate_request_params = generate_request_params
+        self._generate_x_b3_traceid = generate_x_b3_traceid
         self.cookies_str = cookies_str
         self._session = requests.Session()
         self._session.trust_env = False
@@ -117,7 +168,7 @@ class XhsNativeClient:
             "keyword": keyword,
             "page": page,
             "page_size": page_size,
-            "search_id": generate_x_b3_traceid(21),
+            "search_id": self._generate_x_b3_traceid(21),
             "sort": "general",
             "note_type": 0,
             "ext_flags": [],
@@ -132,7 +183,7 @@ class XhsNativeClient:
             "image_formats": ["jpg", "webp", "avif"],
         }
 
-        headers, cookies, serialized_data = generate_request_params(
+        headers, cookies, serialized_data = self._generate_request_params(
             self.cookies_str, api, data, "POST"
         )
         response = self._session.post(
@@ -177,7 +228,7 @@ class XhsNativeClient:
             "xsec_token": xsec_token,
         }
 
-        headers, cookies, serialized_data = generate_request_params(
+        headers, cookies, serialized_data = self._generate_request_params(
             self.cookies_str, api, data, "POST"
         )
         response = self._session.post(
@@ -205,9 +256,9 @@ class XhsNativeClient:
 def get_xhs_client() -> XhsNativeClient:
     """初始化并返回原生小红书客户端"""
     settings = get_settings()
-    if not settings.xhs_cookie:
-        raise XHSCookieExpiredError("小红书 Cookie 未配置，请先在前端设置页完成配置")
-    cookie_str = normalize_xhs_cookie(settings.xhs_cookie)
+    cookie_str = normalize_xhs_cookie(settings.xhs_cookie) if settings.xhs_cookie else ""
+    if not cookie_str:
+        raise XHSNotConfiguredError("小红书 Cookie 未配置，请先在前端设置页完成配置")
     return XhsNativeClient(cookie_str)
 
 
@@ -281,16 +332,23 @@ def get_note_detail_ssr(note_id: str) -> dict:
 
 # ============ 景点搜索核心函数 ============
 
-def search_xhs_attractions(city: str, keywords: str, language: str = "zh") -> str:
+def fetch_xhs_attraction_items(
+    city: str,
+    interest: str = "",
+    language: str = "zh-CN",
+) -> List[Dict[str, Any]]:
     """
-    搜索小红书笔记，使用大模型极速提纯出结构化景点，
-    并静默拼装经纬度和真实图片，回传给Planner。
+    搜索小红书笔记，使用大模型提纯出结构化景点列表，并并发补齐经纬度坐标。
 
     Args:
         city: 城市名称
-        keywords: 搜索关键词
+        interest: 兴趣关键词（为空时默认按“景点”检索）
         language: 目标输出语言 (zh/en/ja 等)
+
+    Returns:
+        提纯后的景点字典列表；若未搜到相关笔记则返回空列表 []。
     """
+    keywords = (interest or "").strip() or "景点"
     print(f"🔍 [XHS_SERVICE] 正在呼叫小红书 API 搜索: {city} {keywords}")
     client = get_xhs_client()
     query = f"{city} {keywords} 旅游 景点攻略"
@@ -331,7 +389,7 @@ def search_xhs_attractions(city: str, keywords: str, language: str = "zh") -> st
 
     except XHSCookieExpiredError:
         raise
-    except (requests.Timeout, requests.ConnectionError) as e:
+    except _REQUESTS_NET_ERRORS as e:
         print(f"❌ 小红书网络请求失败: {e}")
         raise XHSFetchError(f"访问小红书超时或网络不可达，请检查网络/代理后重试: {e}") from e
     except Exception as e:
@@ -339,11 +397,12 @@ def search_xhs_attractions(city: str, keywords: str, language: str = "zh") -> st
         raise XHSFetchError(f"小红书数据抓取失败: {e}") from e
 
     if not combined_text:
-        return f"未在小红书检索到关于 {city} {keywords} 的内容。"
+        return []
 
     # ======== 轻量级提取过程 ========
     print(f"🧠 [XHS_SERVICE] 正在调用内联模型提纯小红书游记参数...")
-    llm = get_llm()
+    if not is_llm_key_configured():
+        raise XHSLLMNotConfiguredError("大模型 API Key 未配置，请先在前端设置页完成配置")
 
     # 根据目标语言构建翻译附加指令
     _lang = (language or "zh").strip().lower().split("-")[0]
@@ -389,6 +448,9 @@ JSON 返回示例:
 ]
 """
     try:
+        from .llm_service import get_llm
+
+        llm = get_llm()
         response = llm._client.chat.completions.create(
             model=llm.model,
             messages=[{"role": "user", "content": extract_prompt}],
@@ -402,7 +464,10 @@ JSON 返回示例:
         else:
             extracted = json.loads(content)
 
-        valid_items = [item for item in extracted if item.get("name")]
+        if not isinstance(extracted, list):
+            raise ValueError("提纯结果不是 JSON 数组")
+
+        valid_items = [item for item in extracted if isinstance(item, dict) and item.get("name")]
 
         def _resolve_location(item: dict) -> Optional[dict]:
             name = item["name"]
@@ -422,18 +487,41 @@ JSON 返回示例:
             with ThreadPoolExecutor(max_workers=min(5, len(valid_items))) as pool:
                 locations = list(pool.map(_resolve_location, valid_items))
 
-        final_result = f"这是小红书热门精选游记的提取结果，附带确切坐标（图片由前端单独搜索获取）：\n"
         for item, loc in zip(valid_items, locations):
             if loc:
                 item["location"] = loc
-            final_result += json.dumps(item, ensure_ascii=False) + "\n"
 
-        print(f"✅ [XHS_SERVICE] 小红书数据挖掘完毕，已装载进上下文。")
-        return final_result
+        return valid_items
 
     except Exception as e:
         print(f"❌ 大模型提纯小红书数据异常: {e}")
+        raise XHSLLMExtractError(f"大模型提纯小红书数据异常: {e}") from e
+
+
+def search_xhs_attractions(city: str, keywords: str, language: str = "zh") -> str:
+    """
+    搜索小红书笔记，使用大模型极速提纯出结构化景点，
+    并静默拼装经纬度和真实图片，回传给Planner。
+
+    Args:
+        city: 城市名称
+        keywords: 搜索关键词
+        language: 目标输出语言 (zh/en/ja 等)
+    """
+    try:
+        valid_items = fetch_xhs_attraction_items(city, keywords, language)
+    except (XHSLLMExtractError, XHSLLMNotConfiguredError):
         return "尝试提取小红书结构化数据失败，降级回常规处理。"
+
+    if not valid_items:
+        return f"未在小红书检索到关于 {city} {keywords} 的内容。"
+
+    final_result = f"这是小红书热门精选游记的提取结果，附带确切坐标（图片由前端单独搜索获取）：\n"
+    for item in valid_items:
+        final_result += json.dumps(item, ensure_ascii=False) + "\n"
+
+    print(f"✅ [XHS_SERVICE] 小红书数据挖掘完毕，已装载进上下文。")
+    return final_result
 
 
 # ============ 景点搜图 ============

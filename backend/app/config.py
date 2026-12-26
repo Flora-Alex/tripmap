@@ -72,6 +72,17 @@ class Settings(BaseSettings):
 
 
 # 创建全局配置实例
+_INITIAL_LLM_ENV = {
+    k: os.environ.get(k)
+    for k in (
+        "OPENAI_API_KEY",
+        "LLM_API_KEY",
+        "OPENAI_BASE_URL",
+        "LLM_BASE_URL",
+        "OPENAI_MODEL",
+        "LLM_MODEL_ID",
+    )
+}
 settings = Settings()
 _RUNTIME_SETTINGS_FILE = Path(__file__).resolve().parent.parent / "runtime_settings.json"
 _RUNTIME_SETTING_KEYS = {
@@ -107,17 +118,38 @@ def _persist_runtime_overrides(overrides: Dict[str, Any]) -> None:
         json.dump(overrides, f, ensure_ascii=False, indent=2)
 
 
-def _sync_env_from_settings() -> None:
-    """将运行时配置同步到环境变量，兼容读取 env 的第三方组件。"""
+def _restore_or_clear_env(keys: tuple[str, ...], overridden: bool) -> None:
+    for k in keys:
+        if overridden:
+            os.environ.pop(k, None)
+        else:
+            initial = _INITIAL_LLM_ENV.get(k)
+            if initial:
+                os.environ[k] = initial
+            else:
+                os.environ.pop(k, None)
+
+
+def _sync_env_from_settings(overrides: Dict[str, Any] | None = None) -> None:
+    """将运行时配置同步到环境变量，兼容读取 env 的第三方组件；清空覆盖项时同步移除残留环境变量。"""
+    active_overrides = overrides if overrides is not None else {}
     if settings.openai_api_key:
         os.environ["OPENAI_API_KEY"] = settings.openai_api_key
         os.environ["LLM_API_KEY"] = settings.openai_api_key
+    else:
+        _restore_or_clear_env(("OPENAI_API_KEY", "LLM_API_KEY"), "openai_api_key" in active_overrides)
+
     if settings.openai_base_url:
         os.environ["OPENAI_BASE_URL"] = settings.openai_base_url
         os.environ["LLM_BASE_URL"] = settings.openai_base_url
+    else:
+        _restore_or_clear_env(("OPENAI_BASE_URL", "LLM_BASE_URL"), "openai_base_url" in active_overrides)
+
     if settings.openai_model:
         os.environ["OPENAI_MODEL"] = settings.openai_model
         os.environ["LLM_MODEL_ID"] = settings.openai_model
+    else:
+        _restore_or_clear_env(("OPENAI_MODEL", "LLM_MODEL_ID"), "openai_model" in active_overrides)
 
 
 def _apply_runtime_overrides(overrides: Dict[str, Any]) -> None:
@@ -125,7 +157,7 @@ def _apply_runtime_overrides(overrides: Dict[str, Any]) -> None:
     for key, value in overrides.items():
         if key in _RUNTIME_SETTING_KEYS and hasattr(settings, key):
             setattr(settings, key, value if value is not None else "")
-    _sync_env_from_settings()
+    _sync_env_from_settings(overrides)
 
 
 _runtime_overrides = _load_runtime_overrides()

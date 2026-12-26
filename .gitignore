@@ -1,3 +1,4 @@
 backend/runtime_settings.json
 backend/data/trip_tasks
 backend/data/trip_notes
+backend/data/attraction_cache
