@@ -83,8 +83,13 @@
         "attractions": "Attractions",
         "poi": "POI Check-in",
         "journal": "Travel Journal"
-      },
-      "comingSoon": "This section is not ready yet."
+      }
+    },
+    "seed": {
+      "listSep": ", ",
+      "wantLine": "Want to visit: {names}",
+      "filledNotice": "Filled in \"{city}\" and {count} places you want to visit — pick your stay days and departure date to start planning",
+      "filledCityOnly": "Filled in \"{city}\" — pick your stay days and departure date to start planning"
     },
     "addCity": "Add City",
     "removeCity": "Remove",
@@ -934,6 +939,79 @@
       "artifact": "Painted Pottery Jar",
       "bell": "Temple Bronze Bell",
       "mountainsea": "Coastal Sunrise Peaks"
+    }
+  },
+  "attractions": {
+    "title": "Attraction Picks",
+    "subtitle": "Haven't finalized your itinerary? Enter a city to distill worthwhile spots from real travel notes on demand, then bring your picks straight to planning.",
+    "interests": {
+      "all": "All"
+    },
+    "search": {
+      "cityPlaceholder": "Enter a city, e.g. Kyoto, Chengdu, Paris...",
+      "cityLabel": "Destination city",
+      "clearCity": "Clear city input",
+      "submitBtn": "Explore Picks",
+      "searchingBtn": "Searching...",
+      "interestLabel": "Interest",
+      "historyCities": "Cities You Planned",
+      "cityRequired": "Please enter a city name first"
+    },
+    "loading": {
+      "title": "Searching travel notes and distilling spots for \"{city}\"...",
+      "hint": "Fetching notes, distilling highlights with AI, and locating spots takes around 15 seconds — hang tight."
+    },
+    "guide": {
+      "title": "Pick the places that truly catch your eye before planning",
+      "desc": "Travel notes are queried only when you click \"Explore Picks\" (and cached locally for 7 days). Add your favorites to the Want-to-Go list, then carry them back to the trip planner in one click.",
+      "historyTip": "Tip: tap any of your previously planned cities above to jump right in."
+    },
+    "result": {
+      "count": "{count} places found",
+      "fromCache": "From 7-day cache · fetched {time}",
+      "fresh": "Freshly fetched · {time}",
+      "refresh": "Refresh"
+    },
+    "emptyResult": {
+      "title": "No travel-note recommendations found for \"{city}\"",
+      "desc": "Try switching the interest filter to \"All\" or check the city name and search again.",
+      "tryAllInterest": "Search with \"All\" Interests"
+    },
+    "card": {
+      "reserveBadge": "Book Ahead",
+      "durationHours": "Suggested {hours} h",
+      "durationMinutes": "Suggested {min} min",
+      "defaultReason": "Frequently mentioned in travel notes and well worth adding to your route.",
+      "reserveTitle": "Advance Reservation Required",
+      "officialNote": "please verify latest rules on official channels",
+      "officialFallback": "Travel notes mention advance booking — please check official channels before visiting.",
+      "wantBtn": "+ Want to Go",
+      "addedBtn": "In List ✓"
+    },
+    "wishlist": {
+      "ariaLabel": "Want-to-Go wishlist",
+      "cityHeading": "{city} Wishlist",
+      "clearCity": "Clear",
+      "removeItem": "Remove {name} from list",
+      "carryBtn": "Carry to Trip Planner ({count})"
+    },
+    "errors": {
+      "xhsNotConfiguredTitle": "Xiaohongshu Cookie Not Configured",
+      "xhsNotConfiguredDesc": "Live travel-note search requires a Xiaohongshu session cookie, which has not been set yet.",
+      "xhsAuthFailedTitle": "Xiaohongshu Session Expired or Blocked",
+      "xhsAuthFailedDesc": "The configured Xiaohongshu Cookie has expired or triggered rate control. Please update it with a fresh Cookie.",
+      "llmNotConfiguredTitle": "AI Model API Key Not Configured",
+      "llmNotConfiguredDesc": "Distilling attraction cards from travel notes requires an AI model API key, which is currently missing.",
+      "xhsFailedTitle": "Could Not Fetch Xiaohongshu Notes",
+      "xhsFailedDesc": "The connection may have timed out or hit temporary rate limits. Wait a moment and try again.",
+      "llmFailedTitle": "AI Distillation Hit a Snag",
+      "llmFailedDesc": "Travel notes were found, though the AI model failed to parse structured spots. Trying again usually resolves it.",
+      "badInputTitle": "Please Check Your Input",
+      "badInputDesc": "Keep the city name between 1 and 40 characters and try searching again.",
+      "networkTitle": "Could Not Reach Backend Service",
+      "networkDesc": "The request timed out or the backend server is not running. Please check your connection and try again.",
+      "settingsHint": "Click the settings gear icon (⚙️) at the top-right of the navigation bar to configure your Xiaohongshu Cookie and AI Model Key.",
+      "retry": "Try Again"
     }
   }
 }

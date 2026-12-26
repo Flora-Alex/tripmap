@@ -83,8 +83,13 @@
         "attractions": "景点推荐",
         "poi": "POI打卡",
         "journal": "旅行日记"
-      },
-      "comingSoon": "这个部分还在准备。"
+      }
+    },
+    "seed": {
+      "listSep": "、",
+      "wantLine": "想去：{names}",
+      "filledNotice": "已填入「{city}」和 {count} 个想去的地方，选好停留天数与出发日期就能开始定制",
+      "filledCityOnly": "已填入「{city}」，选好停留天数与出发日期就能开始定制"
     },
     "addCity": "添加城市",
     "removeCity": "删除",
@@ -934,6 +939,79 @@
       "artifact": "博物馆彩陶",
       "bell": "古寺梵钟",
       "mountainsea": "山海日出"
+    }
+  },
+  "attractions": {
+    "title": "景点推荐",
+    "subtitle": "还没定下行程？输入想去的城市，按需现查真实游记里的值得去之处，挑好一键带去定制。",
+    "interests": {
+      "all": "不限"
+    },
+    "search": {
+      "cityPlaceholder": "输入想去的城市，例如：京都、成都、伊犁…",
+      "cityLabel": "目标城市",
+      "clearCity": "清空城市输入",
+      "submitBtn": "看看推荐",
+      "searchingBtn": "正在现查…",
+      "interestLabel": "兴趣方向",
+      "historyCities": "你规划过的城市",
+      "cityRequired": "请先输入想去的城市名称"
+    },
+    "loading": {
+      "title": "正在现查「{city}」的游记推荐并提纯景点…",
+      "hint": "需要实时检索游记、用大模型提纯亮点并匹配位置，大约需要十多秒，请稍候。"
+    },
+    "guide": {
+      "title": "出发前，先挑几个真正想去的地方",
+      "desc": "只在你点击「看看推荐」时才现查小红书游记（同一组合的结果会在本机缓存 7 天）。把看中的景点勾进「想去」清单，选好后点底部按钮就能直接带回首页定制行程。",
+      "historyTip": "也可以直接点上方「你规划过的城市」胶囊，一键看看那里的热门打卡推荐。"
+    },
+    "result": {
+      "count": "找到 {count} 个值得去的地方",
+      "fromCache": "来自 7 天内缓存 · 查于 {time}",
+      "fresh": "刚刚现查 · {time}",
+      "refresh": "重新查"
+    },
+    "emptyResult": {
+      "title": "没找到「{city}」相关的游记推荐",
+      "desc": "可以试试切换成「不限」兴趣方向，或换一个更常见的城市名称再查一次。",
+      "tryAllInterest": "改成「不限」再查"
+    },
+    "card": {
+      "reserveBadge": "需预约",
+      "durationHours": "建议游览 {hours} 小时",
+      "durationMinutes": "建议游览 {min} 分钟",
+      "defaultReason": "游记多次提及的热门打卡点，适合排进行程顺路探访。",
+      "reserveTitle": "需提前预约",
+      "officialNote": "具体放票与规则请以官方为准",
+      "officialFallback": "游记提及需提前预约，出发前请查看官方渠道确认预约方式。",
+      "wantBtn": "+ 想去",
+      "addedBtn": "已加清单 ✓"
+    },
+    "wishlist": {
+      "ariaLabel": "想去景点清单",
+      "cityHeading": "「{city}」想去清单",
+      "clearCity": "清空",
+      "removeItem": "从清单移除 {name}",
+      "carryBtn": "带去定制行程（{count}）"
+    },
+    "errors": {
+      "xhsNotConfiguredTitle": "还没配置小红书 Cookie",
+      "xhsNotConfiguredDesc": "现查游记推荐需要使用小红书登录态，当前环境尚未填写 Cookie。",
+      "xhsAuthFailedTitle": "小红书登录态已过期或被拦截",
+      "xhsAuthFailedDesc": "当前配置的小红书 Cookie 已失效或触发了风控拦截，请更换有效 Cookie 后再试。",
+      "llmNotConfiguredTitle": "还没配置大模型 API Key",
+      "llmNotConfiguredDesc": "从游记长文中提纯景点卡片需要调用大模型，当前尚未配置可用的 API Key。",
+      "xhsFailedTitle": "暂时没取到小红书游记",
+      "xhsFailedDesc": "可能是网络波动或请求过于频繁，稍等片刻再试一次即可。",
+      "llmFailedTitle": "游记提纯时出了点小状况",
+      "llmFailedDesc": "已经搜到游记，但大模型整理结构化景点时失败了，点下面按钮再试一次通常就能恢复。",
+      "badInputTitle": "输入内容需要调整",
+      "badInputDesc": "城市名请控制在 1～40 个字符以内，检查后重新查询即可。",
+      "networkTitle": "连接后端服务失败",
+      "networkDesc": "可能是网络中断、请求超时或后端服务尚未启动，请检查后再试。",
+      "settingsHint": "可点击顶部导航栏右上角的设置图标（⚙️），在线填入或更新小红书 Cookie 与大模型 Key。",
+      "retry": "再试一次"
     }
   }
 }

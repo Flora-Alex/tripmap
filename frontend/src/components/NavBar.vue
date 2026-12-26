@@ -539,15 +539,16 @@ const saveSettingsNow = async () => {
   }
 
   .landing-nav {
-    gap: 3px !important;
+    gap: 6px !important;
   }
 
   .lang-select-nav {
-    width: 68px !important;
+    width: auto !important;
+    min-width: 84px !important;
   }
 
   .lang-select-nav :deep(.ant-select-selector) {
-    padding: 0 4px !important;
+    padding: 0 10px !important;
   }
 
   .landing-cta {
@@ -560,7 +561,8 @@ const saveSettingsNow = async () => {
 
 @media (max-width: 400px) {
   .lang-select-nav {
-    width: 62px !important;
+    width: auto !important;
+    min-width: 82px !important;
   }
 }
 

@@ -1,5 +1,7 @@
 import axios, { type AxiosRequestConfig } from 'axios'
 import type {
+  AttractionRecommendationData,
+  AttractionRecommendationResponse,
   BackendRuntimeSettings,
   RuntimeSettings,
   TripFormData,
@@ -649,6 +651,87 @@ export function setButlerStopArt(planId: string, stopId: StopId, art: string | n
     url: `${butlerPath(planId)}/stop-arts/${encodeURIComponent(stopId)}`,
     data: { art },
   })
+}
+
+// ========== 景点推荐与搜图 ==========
+const ATTRACTIONS_RECOMMEND_TIMEOUT_MS = 90000
+const POI_PHOTO_TIMEOUT_MS = 20000
+
+export class AttractionsApiError extends Error {
+  status: number
+  code: string
+
+  constructor(status: number, code: string, message: string) {
+    super(message)
+    this.name = 'AttractionsApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+const toAttractionsApiError = (error: unknown): AttractionsApiError => {
+  if (error instanceof AttractionsApiError) return error
+  if (!axios.isAxiosError(error)) {
+    return new AttractionsApiError(0, 'unknown', String(error))
+  }
+  if (!error.response) {
+    return new AttractionsApiError(0, 'network', error.message)
+  }
+  const detail = error.response.data?.detail
+  if (detail && typeof detail === 'object') {
+    const code = typeof detail.code === 'string' ? detail.code : 'unknown'
+    const msg = typeof detail.message === 'string' ? detail.message : error.message
+    return new AttractionsApiError(error.response.status, code, msg)
+  }
+  if (typeof detail === 'string' && detail.trim()) {
+    return new AttractionsApiError(error.response.status, 'unknown', detail.trim())
+  }
+  return new AttractionsApiError(error.response.status, 'unknown', error.message)
+}
+
+export async function getAttractionRecommendations(params: {
+  city: string
+  interest?: string
+  language?: string
+  refresh?: boolean
+  cacheOnly?: boolean
+}): Promise<AttractionRecommendationData> {
+  try {
+    const response = await apiClient.get<AttractionRecommendationResponse>('/api/attractions/recommend', {
+      params: {
+        city: params.city,
+        interest: params.interest ?? '',
+        language: params.language ?? 'zh-CN',
+        refresh: Boolean(params.refresh),
+        ...(params.cacheOnly ? { cache_only: true } : {}),
+      },
+      timeout: ATTRACTIONS_RECOMMEND_TIMEOUT_MS,
+    })
+    const payload = response.data?.data
+    if (!payload || !Array.isArray(payload.items)) {
+      throw new AttractionsApiError(0, 'bad_response', 'empty recommendation payload')
+    }
+    return payload
+  } catch (error) {
+    throw toAttractionsApiError(error)
+  }
+}
+
+export async function getAttractionPhoto(name: string, city?: string): Promise<string> {
+  const cleanName = name.trim()
+  if (!cleanName) return ''
+  try {
+    const response = await apiClient.get<{ success?: boolean; data?: { photo_url?: string } }>('/api/poi/photo', {
+      params: {
+        name: cleanName,
+        city: city?.trim() || undefined,
+      },
+      timeout: POI_PHOTO_TIMEOUT_MS,
+    })
+    return String(response.data?.data?.photo_url ?? '').trim()
+  } catch {
+    return ''
+  }
 }
 
 export default apiClient

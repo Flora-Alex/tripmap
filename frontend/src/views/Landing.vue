@@ -28,6 +28,23 @@
           </div>
           <span class="form-panel-assurance">{{ t('home.formAssurance') }}</span>
         </div>
+        <div v-if="planSeedNotice && !loading" class="plan-seed-banner" role="status">
+          <span class="plan-seed-text">
+            {{
+              planSeedNotice.count > 0
+                ? t('home.seed.filledNotice', { city: planSeedNotice.city, count: planSeedNotice.count })
+                : t('home.seed.filledCityOnly', { city: planSeedNotice.city })
+            }}
+          </span>
+          <button
+            type="button"
+            class="plan-seed-close"
+            :aria-label="t('common.cancel')"
+            @click="planSeedNotice = null"
+          >
+            ×
+          </button>
+        </div>
         <a-form v-show="!loading" :model="formData" layout="vertical" @finish="handleSubmit">
           <div class="step">
             <div class="step-head">
@@ -335,7 +352,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
@@ -383,6 +400,8 @@ const panelHeight = ref<number | string>('auto')
 const planCode = ref('')
 const historyLoading = ref(false)
 const historyPlans = ref<TripHistoryItem[]>([])
+const planSeedNotice = ref<{ city: string; count: number } | null>(null)
+const PLAN_SEED_STORAGE_KEY = 'tripstar.planSeed'
 
 const getStageStatusText = (stage: TripTaskEvent['stage']) => {
   if (stage === 'submitted' || stage === 'initializing') return t('home.loading.initializing')
@@ -482,7 +501,67 @@ const loadHistoryPlans = async () => {
   }
 }
 
+const consumePlanSeed = () => {
+  if (typeof window === 'undefined') return
+  let raw: string | null = null
+  try {
+    raw = window.sessionStorage.getItem(PLAN_SEED_STORAGE_KEY)
+    if (raw !== null) {
+      window.sessionStorage.removeItem(PLAN_SEED_STORAGE_KEY)
+    }
+  } catch {
+    return
+  }
+  if (!raw) return
+
+  try {
+    const parsed = JSON.parse(raw) as { city?: unknown; names?: unknown }
+    if (!parsed || typeof parsed !== 'object') return
+    const city = typeof parsed.city === 'string' ? parsed.city.trim() : ''
+    if (!city || !Array.isArray(parsed.names)) return
+
+    const names = Array.from(
+      new Set(
+        parsed.names
+          .filter((item): item is string => typeof item === 'string')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      )
+    )
+
+    if (formData.cities.length === 0) {
+      formData.cities.push({ city, days: 2 })
+    } else {
+      formData.cities[0].city = city
+    }
+
+    if (names.length > 0) {
+      const sep = t('home.seed.listSep')
+      const wantLine = t('home.seed.wantLine', { names: names.join(sep) })
+      const existing = formData.free_text_input.trim()
+      if (!existing) {
+        formData.free_text_input = wantLine
+      } else if (!existing.includes(wantLine)) {
+        formData.free_text_input = `${existing}\n${wantLine}`
+      }
+    }
+
+    planSeedNotice.value = { city, count: names.length }
+    message.success(
+      names.length > 0
+        ? t('home.seed.filledNotice', { city, count: names.length })
+        : t('home.seed.filledCityOnly', { city })
+    )
+    void nextTick(() => {
+      scrollToForm()
+    })
+  } catch {
+    // 忽略损坏的 seed 数据
+  }
+}
+
 onMounted(() => {
+  consumePlanSeed()
   void loadHistoryPlans()
 })
 
@@ -593,6 +672,48 @@ const handleSubmit = async () => {
   position: relative;
   isolation: isolate;
   overflow-x: hidden; /* 防止水平溢出导致的出界感 */
+}
+
+.plan-seed-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 11px 15px;
+  color: #08498a;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  background: #eaf4fd;
+  border: 1px solid #bcdbf3;
+  border-radius: 12px;
+}
+
+.plan-seed-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.plan-seed-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #49759c;
+  font-size: 18px;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.plan-seed-close:hover {
+  color: #08498a;
+  background: rgba(11, 111, 214, 0.12);
 }
 
 .lower-shade {

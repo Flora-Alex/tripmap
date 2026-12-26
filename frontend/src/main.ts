@@ -25,8 +25,7 @@ const router = createRouter({
     {
       path: '/attractions',
       name: 'Attractions',
-      meta: { titleKey: 'home.nav.sections.attractions' },
-      component: () => import('./views/SectionPlaceholder.vue')
+      component: () => import('./views/Attractions.vue')
     },
     {
       path: '/poi',

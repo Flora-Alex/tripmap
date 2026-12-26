@@ -18,8 +18,12 @@ export interface Attraction {
   description: string
   category?: string
   rating?: number
+  photos?: string[]
+  poi_id?: string
   image_url?: string
   ticket_price?: number
+  reservation_required?: boolean
+  reservation_tips?: string
 }
 
 export interface Meal {
@@ -113,6 +117,7 @@ export interface TripHistoryItem {
   plan_id: string
   task_id: string
   city: string
+  cities?: string[]
   start_date: string
   end_date: string
   travel_days: number
@@ -210,4 +215,38 @@ export interface TripChatRequest {
 export interface TripChatResponse {
   success: boolean
   reply: string
+}
+
+// ============ 景点推荐类型 ============
+
+export interface AttractionLocation {
+  lng: number
+  lat: number
+}
+
+export interface AttractionRecommendationItem {
+  name: string
+  name_zh: string
+  name_en?: string
+  category?: string
+  reason: string
+  duration?: number | null
+  reservation_required: boolean
+  reservation_tips?: string
+  location?: AttractionLocation | null
+}
+
+export interface AttractionRecommendationData {
+  city: string
+  interest: string
+  language: 'zh' | 'en' | 'ja'
+  fetched_at: string
+  from_cache: boolean
+  items: AttractionRecommendationItem[]
+}
+
+export interface AttractionRecommendationResponse {
+  success: boolean
+  message: string
+  data: AttractionRecommendationData
 }

@@ -83,8 +83,13 @@
         "attractions": "観光スポット",
         "poi": "POIチェックイン",
         "journal": "旅行日記"
-      },
-      "comingSoon": "このページは準備中です。"
+      }
+    },
+    "seed": {
+      "listSep": "、",
+      "wantLine": "行きたい場所：{names}",
+      "filledNotice": "「{city}」と行きたい場所 {count} か所を入力しました。滞在日数と出発日を選べば旅程を作成できます",
+      "filledCityOnly": "「{city}」を入力しました。滞在日数と出発日を選べば旅程を作成できます"
     },
     "addCity": "都市を追加",
     "removeCity": "削除",
@@ -934,6 +939,79 @@
       "artifact": "博物館の彩陶",
       "bell": "古寺の梵鐘",
       "mountainsea": "山と海の日の出"
+    }
+  },
+  "attractions": {
+    "title": "おすすめ観光スポット",
+    "subtitle": "旅程を決める前に、気になる都市を入力して旅行記から行く価値のあるスポットを抽出。選んだ場所をワンクリックで旅程作成へ引き継げます。",
+    "interests": {
+      "all": "指定なし"
+    },
+    "search": {
+      "cityPlaceholder": "行きたい都市を入力（例：京都、成都、パリ…）",
+      "cityLabel": "目的地の都市",
+      "clearCity": "都市名をクリア",
+      "submitBtn": "おすすめを見る",
+      "searchingBtn": "検索中…",
+      "interestLabel": "興味ジャンル",
+      "historyCities": "過去に計画した都市",
+      "cityRequired": "先に行きたい都市名を入力してください"
+    },
+    "loading": {
+      "title": "「{city}」の旅行記を検索してスポットを抽出しています…",
+      "hint": "旅行記の取得と AI による要点整理・位置特定のため、15 秒ほどかかります。少々お待ちください。"
+    },
+    "guide": {
+      "title": "出発前に、本当に行きたい場所をいくつか選んでおきましょう",
+      "desc": "「おすすめを見る」を押したときだけ小紅書の旅行記を検索します（同じ条件の結果は 7 日間ローカルに保存されます）。気になる場所をリストに入れれば、ワンクリックでホームの旅程作成に引き継げます。",
+      "historyTip": "上の「過去に計画した都市」タグをタップすると、すぐにその都市のおすすめを確認できます。"
+    },
+    "result": {
+      "count": "{count} か所のスポットが見つかりました",
+      "fromCache": "7日以内のキャッシュ · {time} 取得",
+      "fresh": "新規取得 · {time}",
+      "refresh": "再取得"
+    },
+    "emptyResult": {
+      "title": "「{city}」に関連する旅行記のおすすめが見つかりませんでした",
+      "desc": "興味ジャンルを「指定なし」に切り替えるか、都市名を確認してもう一度お試しください。",
+      "tryAllInterest": "「指定なし」で再検索"
+    },
+    "card": {
+      "reserveBadge": "要予約",
+      "durationHours": "滞在目安 {hours} 時間",
+      "durationMinutes": "滞在目安 {min} 分",
+      "defaultReason": "旅行記で多く言及されている定番スポットです。",
+      "reserveTitle": "事前予約が必要",
+      "officialNote": "最新の予約方法は公式案内をご確認ください",
+      "officialFallback": "旅行記で事前予約が必要と記載されています。出発前に公式情報をご確認ください。",
+      "wantBtn": "+ 行きたい",
+      "addedBtn": "追加済み ✓"
+    },
+    "wishlist": {
+      "ariaLabel": "行きたいスポットリスト",
+      "cityHeading": "「{city}」の行きたいリスト",
+      "clearCity": "クリア",
+      "removeItem": "リストから {name} を外す",
+      "carryBtn": "旅程作成へ引き継ぐ（{count}）"
+    },
+    "errors": {
+      "xhsNotConfiguredTitle": "小紅書 Cookie が未設定です",
+      "xhsNotConfiguredDesc": "旅行記のリアルタイム検索には小紅書の Cookie が必要ですが、まだ設定されていません。",
+      "xhsAuthFailedTitle": "小紅書のログイン状態が期限切れ、または制限されています",
+      "xhsAuthFailedDesc": "現在の小紅書 Cookie が無効になっているか制限されています。新しい Cookie に更新してお試しください。",
+      "llmNotConfiguredTitle": "AI モデルの API Key が未設定です",
+      "llmNotConfiguredDesc": "旅行記からスポット情報を抽出するには AI モデルの API Key が必要ですが、まだ設定されていません。",
+      "xhsFailedTitle": "小紅書の旅行記を取得できませんでした",
+      "xhsFailedDesc": "通信の揺らぎや一時的なアクセス集中の可能性があります。少し待ってから再試行してください。",
+      "llmFailedTitle": "AI によるスポット抽出に失敗しました",
+      "llmFailedDesc": "旅行記は見つかりましたが、AI の構造化処理でエラーが発生しました。もう一度お試しください。",
+      "badInputTitle": "入力内容を確認してください",
+      "badInputDesc": "都市名は 1〜40 文字以内で入力して再検索してください。",
+      "networkTitle": "バックエンドに接続できませんでした",
+      "networkDesc": "通信がタイムアウトしたか、バックエンドが起動していない可能性があります。確認して再試行してください。",
+      "settingsHint": "画面右上ナビゲーションバーの設定アイコン（⚙️）から、小紅書 Cookie や AI モデルの Key を設定・更新できます。",
+      "retry": "もう一度試す"
     }
   }
 }
