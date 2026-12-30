@@ -1,290 +1,254 @@
-# 旅途星辰 - AI 旅行智能体
-**基于 HelloAgents 框架打造的多智能体协作文旅规划平台**
-</div>
+# 旅途星辰 TripStar
 
+多城市旅行规划与旅途管理 Web 应用：从小红书真实游记里提取景点，由多智能体工作流生成逐日行程，出发后还能接着打卡、记日记。界面支持中文、英文、日文，地图支持 Google Maps 与高德，Google 不可用时自动切换到高德。
 
+后端是 FastAPI + [HelloAgents](https://pypi.org/project/hello-agents/)，前端是 Vue 3 + TypeScript + Ant Design Vue。
 
-> [!IMPORTANT]
-> 
-> 本地部署可直接体验项目，完整体验项目功能需配置好相关的key，探索丰富功能， 
-> 其中包括：旅行计划、景点地图概览、预算明细、每日行程：行程描述、交通方式、住宿推荐、景点安排（地址、游览时长、景点描述、预约提醒）、餐饮安排、天气信息、知识图谱可视化、沉浸式伴游 AI 问答......
+<img width="1606" height="740" alt="行程路书的景点地图：西安两日行程，按天编号的景点与路线" src="https://github.com/user-attachments/assets/699fa242-b959-460d-9442-90be0b19db22" />
 
-## 项目简介
+*行程路书中的「景点地图」。截图来自早期的深色界面，当前版本为浅色蓝主题，功能分区一致。*
 
-**旅途星辰 (TripStar)** 是一个创新的 AI 文旅智能体应用，基于 HelloAgents 框架打造的多智能体协作文旅规划平台，旨在解决用户在规划旅行时面临的"信息过载"和"决策疲劳"问题。
+> [!WARNING]
+> 服务没有登录和鉴权。能访问端口的人都可以查看、修改你的行程和打卡记录，也能打开设置页改配置。不要在公共 Wi-Fi 或公网上直接开放；只在本机使用时，请把 `docker-compose.yaml` 的端口改成 `127.0.0.1:7860:7860`。
 
-有别于传统的旅游攻略网站，本项目采用了基于 **大语言模型 (LLM)** 和 **多智能体 (Multi-Agent)** 协作架构的创新模式。它能像一位经验丰富的人类旅行管家一样，全面考虑用户的个性化需求（偏好设置：交通方式、住宿风格、旅行兴趣、特殊需求等），自动搜索旅行信息、查询当地天气、精选酒店并规划最优景点路线，以**快速完成旅游攻略**。
+## 页面与功能
 
-### 核心亮点
+| 路由 | 页面 | 功能 |
+| --- | --- | --- |
+| `/` | 定制行程 | 添加 1～5 个城市并分别设置停留天数，选择交通、住宿和兴趣偏好，填写补充要求；生成时显示实时进度；可打开最近的历史计划 |
+| `/result` | 行程路书 | 地图路线、逐日日程与预约提醒、可编辑的预算明细、天气、ECharts 知识图谱、针对当前行程的悬浮问答、导出长图 |
+| `/attractions` | 景点推荐 | 按城市和兴趣从小红书游记提取景点，结果在本地缓存 7 天；选中的景点进入「想去」清单，可一键带回首页定制 |
+| `/poi` | 打卡与行程管家 | 标记去过或没去成，补记时间和备注，拖动排序、挪到别的日期、撤销最近一次改动；管家回答行程问题，改动建议要你确认后才执行 |
+| `/journal` | 旅行展柜与日记 | 打过卡的景点自动变成展柜里的手绘小物件，也可以手动放入美食和当地特色，并在每件物品下写日记 |
 
-* **小红书深度集成**: 景点推荐与攻略数据直接来源于小红书真实用户游记，通过 LLM 智能提纯，获取最真实的避坑指南与打卡建议。景点图片也通过小红书实时搜索获取，确保展示的是网友最新实拍的真实风景照。
-* **景点预约提醒**: 智能识别小红书游记中提及的需要提前预约的景点（如故宫、陕西历史博物馆等），在行程卡片中醒目标注预约提示与预约渠道信息，防止白跑一趟。
-* **多语言与国际化支持**: 深度集成 Vue I18n，同时在 LLM 提示词层及知识图谱底层实现语言自适应适配。系统界面及 AI 问答全程支持多语言（中/英/日）无缝切换，连同生成的旅行规划数据会自动翻译为目标语言，为全球旅行者打造无障碍的行程规划体验。
-* **双地图引擎高定互动展现**: 深度集成并支持 **Google Maps** 与 **高德地图 (AMap)** 双引擎的无缝切换与自动回退。国外使用 Google Maps，国内回退高德。动态绘制"起点-景点-终点"的真实经纬度打卡路线，提供高级定制底图配色，一眼预览景点位置方便安排行程。
-* **精准预算明细面板**: 智能汇总门票、餐饮、住宿与交通等多维度花销账单，提供直观的财务面板报表，让出行预算尽在掌握。
-* **多智能体协作协同**: 采用分工明确的多个 Agent（如天气预报员、酒店推荐专家），通过工作流 (Workflow) 协同完成复杂的旅行规划任务。
-* **知识图谱可视化**: 将生成的行程数据实时转换为节点关系图，直观展示"城市-天数-行程节点-预算"的空间结构。
-* **沉浸式伴游 AI 问答**: 在生成报告后，提供悬浮式 AI 问答窗口（左下角），AI 拥有完整行程的上下文记忆，用户可随时针对行程细节（如票价、适宜性）进行追问。
-* **多城市行程规划**: 支持在一次旅行中规划多个城市，动态添加城市并设置停留天数，系统自动计算总行程天数。城际移动日智能标注交通建议，预算面板独立统计城际交通费用，天气面板按城市分别展示，知识图谱以多城市拓扑呈现完整路线。
-* **用户偏好记忆模块**: 内置分权重的用户专属旅行偏好记忆库，支持遗忘机制与 TOP-K 召回。开启后会在行程生成成功后自动提取稳定偏好并打分入库，下次规划时将高权重偏好注入 Agent Prompt，让推荐持续贴合用户习惯。
-* **奢华暗黑玻璃拟物风**: 全新设计的暗黑系玻璃拟物化 (Dark Luxury Glassmorphism) 界面，提供极具沉浸感的高级视觉体验。
----
-> 举个例子要去中国——西安玩耍，只需要填写地点、日期、偏好设置，即可等待行程规划的结果，一眼预览如何安排旅游景点
-<img width="1606" height="740" alt="image" src="https://github.com/user-attachments/assets/699fa242-b959-460d-9442-90be0b19db22" />
+几点说明：
 
+- **预约提醒**来自游记内容，请以景点官方信息为准。
+- **行程管家**没有配置大模型时进入基础模式，只识别常见问法。
+- **打卡地图**按 Google Maps、高德、手绘示意图的顺序回退，没有地图 Key 也能使用。
+- **偏好记忆**默认关闭。设置 `ENABLE_USER_MEMORY=true` 后，行程生成成功时会提取偏好并打分保存，下次规划时取权重最高的若干条写入提示词。权重随时间衰减，过低的会被删除。记忆默认只存在内存中，重启后清空；设置 `MEMORY_USE_SQLITE=true` 可写入本地 SQLite。
+- **悬浮问答**目前固定用中文回答，不跟随界面语言。
 
+## 快速开始
+
+### 准备密钥
+
+| 用途 | 说明 |
+| --- | --- |
+| 大模型 | 任意兼容 OpenAI 接口的服务，需要 API Key、Base URL 和模型名 |
+| 小红书 | [网页端](https://www.xiaohongshu.com/)登录后，从浏览器开发者工具复制 Cookie；失效后需要更换 |
+| 高德地图 | 在[高德开放平台](https://lbs.amap.com/)申请两种 Key：「Web 服务」供后端使用，「Web 端 (JS API)」供前端地图使用，后者还附带一个安全密钥 |
+| Google Maps（可选） | 在 [Google Cloud](https://developers.google.com/maps) 开通 Geocoding API、Places API (New)、Directions API、Maps JavaScript API 和 Weather API |
+
+### 方式一：Docker Compose（推荐）
+
+```bash
+git clone https://github.com/Flora-Alex/tripmap.git
+cd tripmap
+cp .env.example .env
+```
+
+编辑 `.env`，填入下表中的变量，然后启动：
+
+```bash
+docker compose up --build
+```
+
+启动后访问 <http://localhost:7860>，前端和接口使用同一个端口。
+
+| 变量 | 是否必填 | 用途 |
+| --- | --- | --- |
+| `LLM_API_KEY` | 必填 | 大模型 API Key |
+| `LLM_BASE_URL` | 必填 | 大模型接口地址，通常以 `/v1` 结尾 |
+| `LLM_MODEL_ID` | 必填 | 模型名称 |
+| `XHS_COOKIE` | 必填 | 小红书 Cookie，用于搜索游记和景点图片 |
+| `VITE_AMAP_WEB_KEY` | 必填 | 高德「Web 服务」Key，**后端**用于地理编码、POI 和天气 |
+| `VITE_AMAP_WEB_JS_KEY` | 使用高德地图时必填 | 高德「Web 端 (JS API)」Key，**前端**地图使用，构建期注入 |
+| `VITE_AMAP_SECURITY_JS_CODE` | 使用高德地图时必填 | 与上一项配套的安全密钥，构建期注入 |
+| `GOOGLE_MAPS_API_KEY` | 选填 | 填写后优先使用 Google Maps |
+| `GOOGLE_MAPS_PROXY` | 选填 | 仅作用于后端的 Google 服务，不影响大模型、小红书和高德请求，也不影响浏览器加载 Google 地图 |
+| `LLM_TIMEOUT` | 选填 | 大模型超时秒数，模板中为 `600` |
+| `ENABLE_USER_MEMORY` | 选填 | 偏好记忆开关，默认 `false`；其余 `MEMORY_*` 参数见 [.env.example](.env.example) |
+
+使用时需要注意：
+
+- 两个「构建期注入」的变量修改后，要重新执行 `docker compose up --build`。
+- 容器不读取 `backend/.env`，配置请写在根目录的 `.env`。根目录的 `.env` 目前没有列入 `.gitignore`，提交代码时不要把它加进去。
+- 页面右上角的设置可以在线修改大模型、小红书和地图配置，保存后立即生效，优先级高于环境变量。安全密钥 `VITE_AMAP_SECURITY_JS_CODE` 不能在这里改。
+- 设置接口会遮罩大模型 Key、小红书 Cookie 和高德「Web 服务」Key，原样保存遮罩值不会覆盖真实密钥。Google Maps Key、高德 JS Key 和代理地址以明文返回，建议在服务商后台限制 Key 的使用来源。
+- 行程、打卡和景点缓存保存在 `trip_data` 数据卷中。在线修改的配置和 SQLite 偏好库不在卷内，重建容器后会丢失，长期配置请写进 `.env`。
+
+### 方式二：本地开发
+
+需要 Python 3.10+、Node.js 18+ 和 [uv](https://docs.astral.sh/uv/)。
+
+**后端**，端口 `8000`。小红书签名脚本依赖 Node.js，`npm install` 不能省略；Windows 上激活虚拟环境请改用 `.venv\Scripts\activate`：
+
+```bash
+cd backend
+npm install
+uv venv .venv
+source .venv/bin/activate
+uv pip install -r requirements.txt
+cp .env.example .env
+```
+
+编辑 `backend/.env`，填入大模型、小红书和高德「Web 服务」配置，然后启动：
+
+```bash
+uvicorn app.api.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+接口文档在 <http://localhost:8000/docs>。
+
+**前端**，端口 `5173`，另开一个终端：
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+```
+
+编辑 `frontend/.env`，填入 `VITE_AMAP_WEB_JS_KEY` 和 `VITE_AMAP_SECURITY_JS_CODE`，然后启动：
+
+```bash
+npm run dev
+```
+
+访问 <http://localhost:5173>。
+
+根目录的 `start.sh` 是容器内的启动脚本，工作目录固定为 `/app`，不能用于本地启动。
 
 ## 系统架构
 
-本项目采用标准的前后端分离架构，分为前端 Vue 交互层、后端 FastAPI 服务层和 LLM/Agents 的智能推理层。
+### 生成一次行程
+
+提交后接口立即返回任务编号，规划在后台执行，进度和最终结果通过 WebSocket 推送。各城市依次处理，城市内按景点、天气、酒店的顺序执行，最后统一生成行程。
 
 ```mermaid
 sequenceDiagram
     autonumber
-    
-    participant Client as Frontend (User)
-    participant Route as api/routes/trip.py
-    participant Planner as trip_planner_agent.py
-    participant XHS as xhs_service.py
-    participant Maps as map_dispatcher.py
-    participant LLM as llm_service.py
-    participant POI as api/routes/poi.py
-    participant KG as knowledge_graph_service.py
+    participant Web as 前端
+    participant Route as trip.py 路由
+    participant Planner as 智能体编排
+    participant XHS as 小红书服务
+    participant Map as 地图与天气工具
+    participant LLM as 大模型
+    participant KG as 知识图谱
 
-    Client->>Route: POST /api/trip/plan (城市,天数,偏好)
-    Route-->>Client: 返回 task_id & ws_url
-    Route->>Planner: 启动异步任务 _run_trip_planning(request)
-    Client->>Route: WebSocket 订阅 /ws/{task_id}
-    Note right of Route: 通过 WebSocket 实时推送任务 processing/progress 状态
-    
-    rect rgb(240, 248, 255)
-        Note over Planner, LLM: 并发阶段 (asyncio.gather 优化) 
-        
-        par [1/3] 景点搜索：小红书原生接口提纯
-            Planner->>XHS: search_xhs_attractions(city, keywords, lang)
-            XHS->>XHS: XhsNativeClient 原生签名直连 / SSR 备用爬取
-            XHS->>LLM: 抛入游记杂文，Prompt 要求提纯出景点JSON数组
-            LLM-->>XHS: [{"name": "故宫", "duration": 120, ...}]
-            
-            loop 为每个提纯出的景点补齐坐标
-                XHS->>Maps: geocode_unified(name, city)
-                Note right of Maps: Google 地理编码优先，失败降级高德 REST
-                Maps-->>XHS: 经纬度 {longitude, latitude}
-            end
-            XHS-->>Planner: 拼接整理好的小红书景点候选文本
-            
-        and [2/3] 天气搜索：智能体调用 Tool
-            Planner->>Planner: weather_agent.run()
-            Planner->>Maps: 代理调用 Google/AMap MCP Weather Tool
-            Maps-->>Planner: 返回未来天气数据
-            Note right of Planner: Google API若失败，自动回退请求高德天气REST接口
-            
-        and [3/3] 酒店搜索：智能体调用 Tool
-            Planner->>Planner: hotel_agent.run()
-            Planner->>Maps: 代理调用 Google/AMap MCP POI Text Search
-            Maps-->>Planner: 返回酒店列表
-        end
-    end
-    
-    rect rgb(255, 240, 245)
-        Note over Planner, LLM: 串行聚合阶段：最终规划融合
-        Planner->>LLM: 拼接景点、天气、酒店上下文进入终极 Planner Prompt
-        LLM-->>Planner: 【高危操作】返回包含行程、预算等复杂嵌套的 JSON 字符串
-        
-        Planner->>Planner: _parse_response() 容错解析
-        Note right of Planner: 1. 清理杂乱字符<br>2. 修复未转义引号<br>3. 截断修复(补齐括号)<br>4. 暴力提取<br>5. 若均失败再求助 LLM 修补
+    Web->>Route: POST /api/trip/plan
+    Route-->>Web: 返回 task_id 和 ws_url
+    Route->>Planner: 创建后台异步任务
+    Web->>Route: 连接 WebSocket /api/trip/ws/{task_id}
+    Note over Web,Route: 每个阶段推送状态、进度和说明
+
+    loop 逐个城市顺序执行
+        Planner->>XHS: 搜索景点游记
+        XHS->>XHS: 签名直连接口，详情请求失败时改抓 SSR 页面
+        XHS->>LLM: 从游记中提取景点
+        LLM-->>XHS: 景点、时长与预约信息
+        XHS->>Map: 并发查询景点坐标
+        Map-->>XHS: Google 优先，失败改用高德
+        XHS-->>Planner: 景点候选
+        Planner->>LLM: 天气智能体
+        LLM->>Map: 查询天气，Google 失败改用高德
+        Map-->>Planner: 天气信息
+        Planner->>LLM: 酒店智能体
+        LLM->>Map: 搜索酒店
+        Map-->>Planner: 酒店候选
     end
 
-    Planner->>KG: build_knowledge_graph(trip_plan, lang)
-    Note right of KG: 提取城市、日程、景点、预算、建议的节点与关联边，并按多语言翻译标签
-    KG-->>Planner: graph_data (nodes, edges, categories)
+    opt 已开启偏好记忆
+        Planner->>Planner: 读取高权重历史偏好
+    end
+    Planner->>LLM: 汇总信息，生成完整行程
+    LLM-->>Planner: 行程 JSON，解析时容错修复
+    Planner-->>Route: 行程数据
+    opt 已开启偏好记忆
+        Route->>LLM: 异步提取本次偏好并入库
+    end
+    Route->>KG: 构建节点与关系
+    KG-->>Route: 图谱数据
+    Route-->>Web: WebSocket 推送行程与图谱
 
-    Planner-->>Route: 返回完整 TripPlanResponse 结构
-    Route->>Route: _update_task_state(status="completed")持久化至磁盘
-    Route-->>Client: WebSocket 推送成功结果 (含 plan JSON 及 graph 拓扑)
-    
-    rect rgb(240, 255, 240)
-        Note over Client, XHS: 异步前端懒加载：景点图片搜图
-        Client->>POI: GET /api/poi/photo?name=xxx
-        POI->>XHS: get_photo_from_xhs(keyword)
-        XHS->>XHS: 原生搜索 "xxx 风景" 获取首个有效笔记的第一张图 URL
-        XHS-->>POI: photo_url
-        POI-->>Client: 图片加载成功
+    loop 结果页加载景点图片
+        Web->>XHS: GET /api/poi/photo
+        XHS-->>Web: 笔记首图地址
     end
 ```
 
----
+- 任务状态会写入 `backend/data/trip_tasks/`。服务重启后，未完成的任务标记为失败，需要重新提交。
+- `GET /api/trip/status/{task_id}` 是辅助接口，用于从历史记录或链接重新打开行程，不负责推送进度。
+- 地理编码失败时不填默认坐标，避免把景点标到错误的城市。
 
-## 核心功能与工作流
+### 主要接口
 
-### 1. 异步轮询任务系统 (解决网关超时)
+| 接口 | 说明 |
+| --- | --- |
+| `POST /api/trip/plan` | 提交规划任务，立即返回 `task_id` |
+| `WS /api/trip/ws/{task_id}` | 推送进度和最终结果 |
+| `GET /api/trip/status/{task_id}` | 查询任务状态和结果 |
+| `GET /api/trip/history` | 最近完成的行程 |
+| `GET /api/attractions/recommend` | 景点推荐，带 7 天缓存 |
+| `GET /api/poi/photo` | 按景点名查找小红书图片 |
+| `POST /api/chat/ask` | 针对当前行程的问答 |
+| `/api/butlers/*` | 打卡、行程管家、展柜和日记 |
+| `/api/memory/*` | 查看、添加和删除偏好记忆 |
+| `GET`、`PUT /api/settings` | 读取和修改运行时配置 |
 
-针对 LLM 生成超长文本易导致 504 Gateway Timeout 的痛点，重构了后端的任务调度机制。
-
-* **`POST /api/trip/plan`**: 立即返回 `task_id`，将长达数分钟的推理任务推入后台 `asyncio.create_task`。
-* **`GET /api/trip/status/{task_id}`**: 前端每 3 秒发起一次轻量请求，实时获取当前处理进度（如"🔍 正在搜索景点..."），直至状态变为 `completed`。
-
-### 2. 多智能体架构 (Agentic Workflow)
-
-主控 Agent 接收到用户自然语言指令后，基于 React 模式拆解任务：
-
-1. **小红书景点提取**: 搜索城市旅游攻略帖，通过 SSR 页面抓取获取帖子正文内容，再由 LLM 从长文游记中提纯出景点名称、真实评价、游玩时长以及是否需要提前预约等结构化信息，最后通过高德 POI 搜索接口补齐精准经纬度坐标。
-2. **天气与酒店**: 天气管家查询目标日期的气候状况；酒店专员根据预算寻找合适落脚点。
-3. **路线编排**: 主控 Agent 收集三方数据，进行统筹优化，计算两两景点间的距离和最优游玩顺序，避免行程折返跑。
-4. **景点搜图 (前端驱动)**: 行程生成完毕后，前端根据每个景点名称独立调用 `/api/poi/photo` 接口，后端以景点名搜索小红书最新发布的帖子，通过 SSR 抓取帖子首张图片直链，确保展示的是真实的风景实拍照。
-5. **结果聚合**: 最终输出包含预算明细、逐日行程、预约提醒、防坑指南等详细参数的结构化 JSON。
-
-### 3. 数据驱动的动态组件渲染
-
-前端不再是写死的静态展示，而是通过响应式变量读取 JSON 数据：
-
-* **高德地图 JS API 2.0 组件**: 动态读取 POI 经纬度，绘制连线与标记。
-* **ECharts 知识图谱组件**: 将树状的旅行层级转化为关系网络（图数据库雏形）。
-
----
-
-## 快速部署与运行指北
-
-### 环境准备
-
-* Python 3.10+
-* Node.js 18+
-* 大模型 API Key（推荐使用兼容 OpenAI 格式的服务商，如豆包）
-* 高德地图两种 Key：Web 服务 Key（后端 REST 服务）与 Web端(JS API) Key（前端地图渲染）。AMap JS API 2.0 的安全密钥 JSCode 仍然必须填写，但填写到 `.env` / Docker 根目录 `.env` 的 `VITE_AMAP_SECURITY_JS_CODE`，构建或启动前端开发服务时会自动替换 `index.html` 里的占位符，不要把真实密钥直接手写进 `index.html`。（[高德 API](https://lbs.amap.com/)）
-* [Google Maps API Key](https://developers.google.com/maps/apis-by-platform)（若要使用 Google 地图引擎，必须在 Google Cloud 控制台中开通：**Geocoding API, Places API (New), Directions API, Maps JavaScript API, Weather API**，需要绑卡）
-* 小红书Cookie（[小红书](https://www.xiaohongshu.com/) 网页端登录后从浏览器开发者工具复制）
-* 安装 `uv` 包管理器
-
-### Docker / Compose 配置约定
-
-推荐通过 docker-compose 一键启动项目（包含前端和后端环境），在运行之前，先复制根目录配置模板并填补 `.env` 里的环境变量：
-
-```bash
-cp .env.example .env
-```
-
-* 容器启动时不再读取项目目录里的 `backend/.env`，请确保将配置以环境变量的形式传入。
-* `docker-compose.yaml` 中显式配置了必要的运行时代理和 API keys，支持传入 `GOOGLE_MAPS_API_KEY` 与 `GOOGLE_MAPS_PROXY` 等变量；其中 `GOOGLE_MAPS_PROXY` 只用于后端 Google Maps 服务，不会影响 LLM、小红书或高德请求。
-* 前端构建期变量 `VITE_AMAP_WEB_JS_KEY` 与 `VITE_AMAP_SECURITY_JS_CODE` 会通过 `build.args` 自动注入前端；修改后需要重新构建镜像。
-* 前端设置页可修改后端运行时配置（LLM、小红书、高德 Web 服务 Key、Google Maps Key/代理等）。敏感字段会被遮罩返回，保存遮罩值时后端会保持原密钥不变。
-* 接口没有登录和密码，同一网络里的人都能打开 7860 端口，看到并修改你的行程和打卡记录。不要在公共 Wi-Fi 下开；只给本机用的话，把 `docker-compose.yaml` 里的端口改成 `127.0.0.1:7860:7860`。
-
-根目录 `.env` 示例：
-
-```env
-LLM_API_KEY=your_api_key
-LLM_BASE_URL=https://your-openai-compatible-endpoint/v1
-LLM_MODEL_ID=your_model
-XHS_COOKIE="a1=xxx; web_session=xxx"
-VITE_AMAP_WEB_KEY=your_amap_web_service_key
-VITE_AMAP_WEB_JS_KEY=your_amap_web_js_key
-VITE_AMAP_SECURITY_JS_CODE=your_amap_security_js_code
-GOOGLE_MAPS_API_KEY=
-GOOGLE_MAPS_PROXY=
-```
-
-本地开发仍可按下面步骤分别配置和启动 `backend/.env` 和 `frontend/.env`。
-
-### 本地开发
-
-#### 1. 后端启动
-
-```bash
-# 进入后端主目录
-cd backend
-
-# 安装小红书签名引擎的 Node.js 依赖
-npm install
-
-# 使用 uv 创建虚拟环境并安装依赖
-uv venv .venv
-
-# 激活虚拟环境
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-
-# 安装项目依赖包
-uv pip install -r requirements.txt
-
-# 复制配置文件并填入相应的 API KEY
-cp .env.example .env
-# [必填] LLM_API_KEY, LLM_BASE_URL, LLM_MODEL_ID（选择有结构化输出能力的模型）
-# [必填] VITE_AMAP_WEB_KEY (高德地图 web服务 类型的key)
-# [必填] XHS_COOKIE（小红书网页端登录后的Cookie）
-# [选填] GOOGLE_MAPS_API_KEY, GOOGLE_MAPS_PROXY（如果需要支持 Google 地图引擎）
-#         GOOGLE_MAPS_PROXY 只作用于 Google Maps 后端服务，不影响 LLM/小红书/高德。
-
-# 启动 FastAPI (推荐通过 uvicorn)
-uvicorn app.api.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-API 启动后，您可以访问 `http://localhost:8000/docs` 查看互动文档。
-
-#### 2. 前端启动
-
-```bash
-# 进入前端主目录
-cd frontend
-
-# 使用 npm (或 pnpm/yarn) 安装依赖
-npm install
-
-# 复制配置文件并填入相应的 Key
-cp .env.example .env
-# [必填] VITE_AMAP_WEB_JS_KEY 必须是 Web端(JS API) 类型的key
-# [必填] VITE_AMAP_SECURITY_JS_CODE 为 Web端(JS API) 安全密钥 JSCode
-# [可选] VITE_API_BASE_URL 默认为 http://localhost:8000；同源部署可留空
-
-# 启动 Vite 开发服务器
-npm run dev
-```
-
-
-
----
-
-## 目录结构与关键代码导读
+## 目录结构
 
 ```text
-TripStar/
-├── backend/                       # Python FastAPI 后端
+tripmap/
+├── backend/
 │   ├── app/
-│   │   ├── api/routes/            # 核心路由 (trip.py, poi.py, chat.py)
-│   │   ├── agents/                # 多智能体定义与编排 (trip_planner_agent.py 并发核心)
-│   │   ├── services/              # 业务逻辑封装
-│   │   │   ├── xhs_service.py     # 小红书搜索/SSR抓取/LLM提纯/搜图
-│   │   │   ├── llm_service.py     # LLM 客户端封装
-│   │   │   └── knowledge_graph_service.py  # 知识图谱构建
-│   │   └── models/                # Pydantic 类型定义 (schemas.py)
-│   └── .env                       # 本地开发环境变量载体（Docker 部署时不打进镜像）
-│
-├── frontend/                      # Vue 3 互动前端
+│   │   ├── agents/
+│   │   │   └── trip_planner_agent.py      # 智能体编排、提示词与结果解析
+│   │   ├── api/
+│   │   │   ├── main.py                    # FastAPI 入口，生产环境同时提供前端页面
+│   │   │   └── routes/                    # trip、attractions、butlers、poi、chat、map、settings、memory_routes
+│   │   ├── memory/                        # 偏好提取、权重衰减与存储
+│   │   ├── models/schemas.py              # 请求与响应模型
+│   │   ├── services/
+│   │   │   ├── xhs_service.py             # 小红书搜索、景点提取与配图
+│   │   │   ├── xhs_sign/                  # 小红书请求签名脚本
+│   │   │   ├── map_dispatcher.py          # Google 与高德调度
+│   │   │   ├── google_map_service.py
+│   │   │   ├── amap_service.py
+│   │   │   ├── butler_service.py          # 打卡、展柜与日记存储
+│   │   │   ├── butler_ai.py               # 行程管家对话
+│   │   │   ├── chat_service.py            # 行程问答
+│   │   │   ├── knowledge_graph_service.py
+│   │   │   └── llm_service.py
+│   │   └── config.py                      # 环境变量与运行时配置
+│   ├── data/                              # 运行时生成：任务、打卡记录、景点缓存
+│   ├── package.json                       # 签名脚本的 Node 依赖
+│   └── requirements.txt
+├── frontend/
 │   ├── src/
-│   │   ├── views/                 # 主路由视图 (Home.vue 表单输入; Result.vue 路书展示)
-│   │   ├── components/            # 独立复用的 UI / 背景组件
-│   │   └── services/              # Axios 异步轮询及配置重试逻辑 (api.ts)
-│   ├── index.html                 # 入口挂载及高德地图 SecurityKey 占位符
-│   ├── .env                       # 本地前端开发环境变量（Docker 构建时忽略）
-│   └── package.json
-│
-├── Dockerfile                     # 通用生产发布容器脚本
-├── docker-compose.yaml            # 一键容器编排
-└── README.md
+│   │   ├── main.ts                        # 路由定义
+│   │   ├── views/
+│   │   │   ├── Landing.vue                # / 定制行程
+│   │   │   ├── Result.vue                 # /result 行程路书
+│   │   │   ├── Attractions.vue            # /attractions 景点推荐
+│   │   │   ├── PoiCheckin.vue             # /poi 打卡与行程管家
+│   │   │   └── Journal.vue                # /journal 旅行展柜与日记
+│   │   ├── components/                    # 导航栏与设置、悬浮问答、打卡组件
+│   │   ├── composables/useButlerTrip.ts   # 打卡页与展柜共用的状态
+│   │   ├── butler/                        # 管家规则、形象与距离计算
+│   │   ├── journal/art.ts                 # 展柜手绘图案
+│   │   ├── services/api.ts                # HTTP 与 WebSocket 封装
+│   │   ├── i18n/                          # 中、英、日文案
+│   │   ├── styles/
+│   │   └── types/
+│   ├── index.html
+│   └── vite.config.ts
+├── .env.example                           # Docker Compose 配置模板
+├── docker-compose.yaml
+├── Dockerfile                             # 先构建前端，再打包 Python 与 Node.js 运行环境
+└── start.sh                               # 容器启动脚本
 ```
 
+## 开发说明
 
-
-
-## 后续优化方向
-- [x] ~~接入小红书，获得高质量计划~~
-- [x] ~~景点图片改为从小红书获取~~
-- [x] ~~景点提前预约提示~~
-- [x] ~~接入 Google Maps，实现国内外双引擎自动降级回退~~
-- [x] ~~模型返回语言国际化适配及底层知识图谱多语言支持~~
-- [x] ~~可查看历史计划支持，通过任务和后端持久化解决~~
-- [x] ~~支持代理配置 (HTTP/SOCKS5) 以确保国内可用 Google 服务~~
-- [x] ~~修改导出图片的外观，增加地图，提高可读性~~
-- [x] ~~支持多城市旅行~~
-- [ ] 添加小红书链接以及美食推荐增强
-- [ ] 前端优化
-- [ ] 车程信息
-- [ ] 服务器在线部署
+提交前在 `frontend/` 下运行 `npm run build`，它会先做 `vue-tsc` 类型检查再打包。Docker 构建跳过了类型检查，镜像构建成功不代表类型检查通过。更多约定见 [AGENTS.md](AGENTS.md)。
